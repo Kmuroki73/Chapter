@@ -44,3 +44,60 @@
  .immersive-post .post-copy{padding:7px 14px 10px}
  .immersive-post .post-actions{gap:12px}
 }
+
+
+/* Chapter V8.1 — burgundy + garden-sage visual system */
+:root{
+  color-scheme:dark;
+  --bg:#241720;
+  --surface:#30202b;
+  --surface2:#3a2934;
+  --panel:#34232e;
+  --text:#f5edf0;
+  --muted:#c6b5bd;
+  --line:#5b414e;
+  --mint:#a8d5b2;
+  --mint-strong:#c1e6c7;
+  --mint-soft:rgba(168,213,178,.14);
+  --shadow:0 22px 70px rgba(10,4,8,.34);
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#fbf7f5;
+  --surface:#fffdfc;
+  --surface2:#f3e9ed;
+  --panel:#fffdfc;
+  --text:#30212a;
+  --muted:#66545e;
+  --line:#e2d3da;
+  --mint:#477b59;
+  --mint-strong:#2f6947;
+  --mint-soft:rgba(71,123,89,.11);
+  --shadow:0 18px 48px rgba(65,34,49,.10);
+}
+/* Clearer surfaces, readable controls and calmer interaction feedback */
+body{background:var(--bg);color:var(--text)}
+.sidebar,.topbar,.mobile-nav{background:color-mix(in srgb,var(--bg) 94%,transparent)}
+.global-search,.ritual-filters select,.catalogue-panel,.modal,.community-card,.shelf-book,.book-result,.profile-card,.challenge-card,.club-card{background-color:var(--surface);color:var(--text)}
+.ritual-panel{background:linear-gradient(135deg,var(--surface),color-mix(in srgb,var(--bg) 84%,var(--surface)))}
+.nav-link:hover,.nav-link.active,.category-chip.selected,.feed-switch button.active{background:var(--mint-soft);color:var(--mint-strong)}
+.sidebar-create,.ritual-submit,.mobile-create,.primary-button{background:var(--mint);color:#1e2b22}
+:root[data-theme="light"] .sidebar-create,
+:root[data-theme="light"] .ritual-submit,
+:root[data-theme="light"] .mobile-create,
+:root[data-theme="light"] .primary-button{background:#477b59;color:#fff}
+:root[data-theme="light"] .eyebrow,
+:root[data-theme="light"] .nav-link.active,
+:root[data-theme="light"] .mobile-nav-item.active{color:#356b48}
+:root[data-theme="light"] .global-search input,
+:root[data-theme="light"] input,
+:root[data-theme="light"] textarea,
+:root[data-theme="light"] select{color:var(--text)}
+:root[data-theme="light"] input::placeholder,
+:root[data-theme="light"] textarea::placeholder{color:#75636d;opacity:1}
+button,.post-card,.story-bubble,.book-result,.shelf-book{ -webkit-tap-highlight-color:transparent }
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--mint-strong);outline-offset:3px}
+@media(hover:hover){
+  .post-card,.community-card,.shelf-book,.book-result{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+  .post-card:hover,.community-card:hover,.shelf-book:hover,.book-result:hover{border-color:var(--mint);box-shadow:var(--shadow)}
+}
