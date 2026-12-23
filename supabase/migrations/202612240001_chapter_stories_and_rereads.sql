@@ -2,8 +2,8 @@
 -- Apply this migration to Supabase project zojyxehbmbtpppukyqqu.
 
 -- V4 used "Finished"; V5 uses the reader's own language: "Read".
-update public.shelf_items set status='Read' where status='Finished';
 alter table public.shelf_items drop constraint if exists shelf_items_status_check;
+update public.shelf_items set status='Read' where status='Finished';
 alter table public.shelf_items
   add constraint shelf_items_status_check
   check (status in ('Want to read','Currently reading','Read','Re-reading','Paused','Did not finish'));
@@ -53,6 +53,7 @@ create policy "reader can delete own story" on public.stories
   for delete to authenticated
   using ((select auth.uid())=author_id);
 
+revoke all on public.stories from anon, authenticated;
 grant select on public.stories to anon, authenticated;
 grant insert, update, delete on public.stories to authenticated;
 
