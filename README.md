@@ -31,7 +31,7 @@ The root `index.html` is the entry point. Deploy the `main` branch to the Chapte
 
 Chapter uses its dedicated Supabase project: `zojyxehbmbtpppukyqqu` (eu-west-1). The browser uses only the project's publishable key; never add a service-role or secret key to this repository.
 
-The V4 foundation migrations are already present in the project. Apply the V5 migration in `supabase/migrations/202612240001_chapter_stories_and_rereads.sql` to create the public story catalogue, seed the ten original stories and add the Read/Re-reading shelf statuses. The migration explicitly grants only public read access to anonymous visitors and authenticated write access to story authors, with RLS enabled.
+The V4 foundation migrations and V5 migration in `supabase/migrations/202612240001_chapter_stories_and_rereads.sql` are applied to the connected project. The V5 migration created the public story catalogue, seeded the ten original stories and added the Read/Re-reading shelf statuses. The migration explicitly grants only public read access to anonymous visitors and authenticated write access to story authors, with RLS enabled.
 
 Email/password authentication is required for account-owned actions such as saving to a synced shelf and publishing. Visitors can browse the starter collection without signing in.
 
