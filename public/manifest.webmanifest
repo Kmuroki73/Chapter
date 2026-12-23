@@ -1,1 +1,1 @@
-{"name":"Chapter — A home for readers","short_name":"Chapter","start_url":"/","display":"standalone","background_color":"#121b20","theme_color":"#121b20","description":"A thoughtful home for readers."}
+{"name":"Chapter — a home for readers","short_name":"Chapter","start_url":"/","scope":"/","display":"standalone","background_color":"#121a21","theme_color":"#121a21","description":"Discover books by the moment you're in. Build your shelf and connect through stories.","icons":[{"src":"/chapter-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}

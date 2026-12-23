@@ -1,0 +1,8 @@
+{
+  "name":"chapter-v8-social-reading",
+  "private":true,
+  "version":"8.0.0",
+  "type":"module",
+  "description":"Chapter — a social home for reading, discovery and literary community.",
+  "scripts":{"build":"node scripts/build.mjs","check":"node scripts/check.mjs"}
+}

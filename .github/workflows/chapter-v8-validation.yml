@@ -1,0 +1,47 @@
+name: Chapter V8 validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "config.js"
+      - "package.json"
+      - "assets/**"
+      - "src/**"
+      - "scripts/**"
+      - "public/**"
+      - "supabase/migrations/**"
+      - ".github/workflows/chapter-v8-validation.yml"
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Chapter
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check source, features and media
+        run: npm run check
+      - name: Build the static PWA
+        run: npm run build
+      - name: Verify build output
+        run: |
+          test -s dist/index.html
+          test -s dist/config.js
+          test -s dist/_headers
+          test -s dist/assets/chapter.css
+          test -s dist/src/app.js
+          test -s dist/manifest.webmanifest
+          test -s dist/sw.js
+          test -s dist/85c83d19576e415fe825518b3f10c78b.webp
+          echo "Chapter V8 static output is complete."

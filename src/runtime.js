@@ -1,0 +1,1 @@
+export const CHAPTER_CONFIG = window.CHAPTER_CONFIG || {};
