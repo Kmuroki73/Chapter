@@ -1,49 +1,59 @@
-# Chapter V4 — a thoughtful home for readers
+# Chapter — a story-first home for readers
 
-Chapter is a responsive reading-community experience built around personal discovery, mood-aware recommendations, a reader-owned shelf and creator-first book-video discovery.
+Chapter brings the reading moment and the story together. It is designed for readers who want more than a static book catalogue: it asks how the day feels, then helps them find something worth reading.
 
-## What is included in this V4 commit
-- Responsive desktop, tablet and mobile layouts with touch-first bottom navigation.
-- Chapter Mood Compass with nine optional moods and transparent reading-path explanations.
-- Mood-led Open Library catalogue search.
-- Personal shelf with local persistence, status tracking and completion progress.
-- African literature collections: African fiction, Kenyan writers, African women writers and translated literature.
-- Book video discovery entry points for BookTok and Bookstagram.
-- Creator-first video policy: external original links, no scraping or unlicensed rehosting; live status must be verified.
-- Reading club, challenge and profile product surfaces.
-- Editorial content is explicitly labelled as preview content; no fake member activity.
+## Current experience
+
+- **Reading ritual:** choose a mood, describe the weather outside, and choose whether to read in silence, with instrumentals, ambient sound or music with lyrics.
+- **Mood-aware story discovery:** the starter collection is ranked against those three choices. Preferences are optional, can be changed at any time and are stored in the browser for this release.
+- **Ten original starter stories:** short fiction across literary, city, romance, family, magical-realism, mystery, nature, speculative and coastal genres.
+- **Story reader:** a focused long-form reading view with save-to-shelf and mark-as-read actions.
+- **Community publishing:** signed-in readers can publish original stories, chapters, poems and scenes to the public story feed.
+- **Personal shelf:** save books and stories and track Want to read, Currently reading, Read, Re-reading, Paused and Did not finish.
+- **Book editions:** search the Open Library catalogue and inspect the editions and formats it reports before saving an edition.
+- **African discovery:** entry points for African fiction, Kenyan writers, African women writers and translated literature.
+- Responsive desktop, tablet and mobile layouts with touch-first navigation.
+
+The ten starter stories are bundled into the frontend as a reliable fallback and seeded into Supabase by the V5 migration. New community stories are loaded from Supabase.
 
 ## Deploy on Cloudflare Pages
-This V4 root experience is a static web app. Set:
-- Framework preset: None
-- Build command: (leave blank)
-- Build output directory: /
-- Root directory: /
 
-The root `index.html` is the entry point. A custom domain can be attached after the Pages project is created.
+This is a static web app:
 
-## Current limitations — important
-This is the first committed V4 product experience, not yet a fully connected multi-user production platform. Shelf and mood preferences currently use browser localStorage. Authentication, synced accounts, real clubs, community publishing, notifications, moderation, media uploads and live creator feeds require the backend/integrations described in `docs/ROADMAP.md`. Open Library search requires an internet connection.
+- Framework preset: **None**
+- Build command: **leave blank**
+- Build output directory: **/**
+- Root directory: **/**
 
-## Recommendation design
-The current mood compass is an explainable rule-based prototype, not a trained AI model. The production recommender should combine explicit mood/session intent, chosen genres and languages, shelf activity, catalogue metadata and opt-in feedback. It must provide a reason for each suggestion, allow reset/opt-out and use diversity constraints. Never infer mental-health diagnoses or use private mood notes for advertising.
+The root `index.html` is the entry point. Deploy the `main` branch to the Chapter Cloudflare Pages project.
+
+## Supabase setup
+
+Chapter uses its dedicated Supabase project: `zojyxehbmbtpppukyqqu` (eu-west-1). The browser uses only the project's publishable key; never add a service-role or secret key to this repository.
+
+The V4 foundation migrations are already present in the project. Apply the V5 migration in `supabase/migrations/202612240001_chapter_stories_and_rereads.sql` to create the public story catalogue, seed the ten original stories and add the Read/Re-reading shelf statuses. The migration explicitly grants only public read access to anonymous visitors and authenticated write access to story authors, with RLS enabled.
+
+Email/password authentication is required for account-owned actions such as saving to a synced shelf and publishing. Visitors can browse the starter collection without signing in.
+
+## Recommendation and privacy design
+
+The current recommendation layer is an explainable tag-ranking prototype. It compares the reader's chosen mood, self-described weather and music preference with story tags. It is not a trained AI model and it does not fetch precise location or weather automatically. The reader can leave weather as "Not sure" and can change or clear their choices at any time.
+
+The production recommender should add diverse catalogue retrieval, explicit feedback controls, reading-time and language preferences, novelty constraints and evaluation based on satisfaction and reading completion—not raw clicks. Mood is a user-selected session preference, never a diagnosis or advertising profile.
+
+## Book catalogue and editions
+
+Open Library provides external book search and available edition metadata. Chapter shows publisher, publication date, physical format, page count and ISBN only where the catalogue provides them. Edition coverage is not complete and availability is not guaranteed.
 
 ## Creator and platform integrity
-TikTok and Instagram content should be displayed using platform-approved APIs, oEmbed/player embeds, creator-submitted canonical links or licensed feeds. Platform approval, permissions, creator attribution, moderation and takedown handling are prerequisites. Do not scrape private content, download videos without rights or fabricate live badges.
 
-## Next milestones
-1. Connect the dedicated Chapter Supabase project and apply reviewed migrations.
-2. Implement Auth, onboarding, profiles and account recovery.
-3. Replace localStorage with user-scoped database persistence and tested RLS.
-4. Implement explainable hybrid recommendations and feedback events.
-5. Add community posting, clubs, challenges, follows, notifications and moderation.
-6. Add official video embeds, creator submissions and verified live event signals.
-7. Add automated tests, accessibility checks, observability and performance budgets.
+TikTok and Instagram content should be displayed through platform-approved embeds, creator-submitted canonical links or authorised APIs. Do not scrape private content, download videos without rights or fabricate live status.
 
-Dedicated Supabase project ref: `zojyxehbmbtpppukyqqu` (eu-west-1). Never reuse another product's Supabase project or expose service-role credentials in browser code.
+## Still to build
 
-
-## Guest-first access and account actions
-Visitors can browse Home, Discover, mood paths, public reading areas, challenges and book-video discovery without an account. Signing in is required before saving a book, changing synced reading progress, publishing a reading note, or submitting a creator video link. These write paths are backed by Supabase Auth and owner-scoped Row Level Security. Video submissions enter moderation and are not automatically published.
-
-Supabase project: `zojyxehbmbtpppukyqqu`. The browser uses only the project's publishable key; never place a service-role key in this repository.
+- Story moderation, reader reporting, abuse/spam controls and author profile controls.
+- Editing, drafts, scheduled publishing, series/chapters and richer formatting.
+- Bookmarks, notes, highlights, reading-progress history and language/audio availability.
+- Reactions, comments, follows, reading clubs, challenges and notifications.
+- Verified creator streams, official video embeds and live event integrations.
+- Automated browser tests, accessibility review, observability and performance budgets.
