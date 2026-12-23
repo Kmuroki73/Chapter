@@ -41,3 +41,9 @@ TikTok and Instagram content should be displayed using platform-approved APIs, o
 7. Add automated tests, accessibility checks, observability and performance budgets.
 
 Dedicated Supabase project ref: `zojyxehbmbtpppukyqqu` (eu-west-1). Never reuse another product's Supabase project or expose service-role credentials in browser code.
+
+
+## Guest-first access and account actions
+Visitors can browse Home, Discover, mood paths, public reading areas, challenges and book-video discovery without an account. Signing in is required before saving a book, changing synced reading progress, publishing a reading note, or submitting a creator video link. These write paths are backed by Supabase Auth and owner-scoped Row Level Security. Video submissions enter moderation and are not automatically published.
+
+Supabase project: `zojyxehbmbtpppukyqqu`. The browser uses only the project's publishable key; never place a service-role key in this repository.
