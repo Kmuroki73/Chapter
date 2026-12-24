@@ -25,7 +25,7 @@ for(const feature of ["function homePage","function trendingPage","function soun
  if(!app.includes(feature)) fail("Missing app feature: "+feature);
 }
 const v9=await readFile(path.join(ROOT,"src/v9.js"),"utf8");
-for(const feature of ["v9HomePage","v9TrendingPage","v9SoundPage","v9AfterRender","chapter-coffee-book-v9.mp4","playbackRate"]){if(!v9.includes(feature))fail("Missing V9 experience: "+feature);}
+for(const feature of ["v9HomePage","v9TrendingPage","v9SoundPage","v9AfterRender","2d19c850bdc01589394d898bec223caa.mp4","initFeedVideos","playbackRate"]){if(!v9.includes(feature))fail("Missing V9 experience: "+feature);}
 const v9css=await readFile(path.join(ROOT,"assets/chapter-v9.css"),"utf8");
 for(const feature of [".v9-feature",".v9-sound-page",".v9-composer-tools"]){if(!v9css.includes(feature))fail("Missing V9 styling: "+feature);}
 const data=await readFile(path.join(ROOT,"src/data.js"),"utf8");
@@ -34,6 +34,9 @@ for(const url of media){
  const asset=path.join(ROOT,"public",url.replace(/^\/+/,""));
  try{await access(asset);}catch{fail("Missing curated media file: "+url);}
 }
+
+const openingMedia=["2d19c850bdc01589394d898bec223caa","31a2de7057aa275fb0925c6f18e64083","6da0d50ea25342464feb55c62f9bbc3a","9529e7464c777b16035f22aa8cae8d53","b9b66431ecf896e50b942e977f421f2d","bbdc5a98d492b371f322fce44c1b9f97","d8ad03c6b4f94076fcac6210e59644d7","fa45576a7e9329b8b686aca1ea81aae3"];
+for(const id of openingMedia){try{await access(path.join(ROOT,"assets",id+".mp4"));}catch{fail("Missing V9 reading film: "+id+".mp4");}}
 const headers=await readFile(path.join(ROOT,"_headers"),"utf8");
 if(!headers.includes("Content-Security-Policy") || !headers.includes("Permissions-Policy")) fail("Cloudflare security headers are missing.");
 const config=await readFile(path.join(ROOT,"config.js"),"utf8");
