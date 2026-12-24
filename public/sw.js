@@ -1,4 +1,4 @@
-const CACHE="chapter-v9-shell-v3";
+const CACHE="chapter-v9-shell-v4";
 const SHELL=["/","/index.html","/assets/chapter.css","/assets/chapter-v9.css","/src/app.js","/src/v9.js","/src/data.js","/src/db.js","/src/runtime.js","/src/catalogue.js","/manifest.webmanifest","/config.js","/chapter-icon.svg","/book-placeholder.svg"];
 self.addEventListener("install",event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));});
