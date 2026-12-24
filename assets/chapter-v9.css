@@ -182,3 +182,20 @@ h1,h2,h3,.brand,.post-title-button h3,.hot-take p,.v9-community-invite h2,.v9-pa
 .v9-ambient-sound{position:absolute;z-index:4;right:16px;top:16px;border:1px solid #ffffff38;border-radius:99px;padding:10px 14px;background:#080d12b8;color:#fff;font-size:10px;font-weight:700;backdrop-filter:blur(12px)}
 .v9-ambient-reel video{opacity:1}
 @media(max-width:620px){.v9-ambient-reel{height:calc(100svh - 118px);min-height:520px}.v9-reel-index{left:12px;top:12px}.v9-ambient-sound{right:12px;top:12px}}
+
+/* V9.5 — immersive, uncluttered reading-first video experience */
+.v9-home{padding:0!important}
+.v9-home>.v9-opening-reel{width:100%;height:calc(100svh - 72px);min-height:520px;max-height:980px;margin:0;isolation:isolate}
+.v9-home>.v9-opening-reel .v9-feature-video{object-fit:cover;object-position:center}
+.v9-home>.v9-opening-reel .v9-feed-tabs{top:74px}
+.v9-home>.v9-opening-reel .v9-reel-caption{max-width:720px}
+.v9-home>.v9-ambient-reel{width:100%;height:100svh;min-height:520px;max-height:980px}
+.v9-video-status{position:absolute;z-index:12;left:50%;top:50%;transform:translate(-50%,-50%);border:1px solid #ffffff55;border-radius:999px;padding:13px 19px;background:#080d12dd;color:#fff;font:600 12px/1.2 system-ui,sans-serif;backdrop-filter:blur(14px);cursor:pointer}
+.v9-video-status[hidden]{display:none}
+.v9-sound-toggle{cursor:pointer}
+@media(max-width:620px){
+ .v9-home>.v9-opening-reel{height:calc(100svh - 62px);min-height:500px}
+ .v9-home>.v9-opening-reel .v9-feed-tabs{top:66px}
+ .v9-home>.v9-ambient-reel{height:calc(100svh - 62px);min-height:500px}
+ .v9-reel-caption{left:18px!important;right:18px!important;bottom:34px!important}
+}

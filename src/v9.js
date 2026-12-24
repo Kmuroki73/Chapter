@@ -44,32 +44,75 @@ async function enableNotifications(){
  if(permission==="granted"){localStorage.setItem("chapter-v9-notifications","enabled");try{new Notification("Chapter is ready",{body:"Your reading room is waiting whenever you are."});}catch{}}
 }
 let feedVideoObserver=null;
+let chapterSoundEnabled=false;
+function showVideoStatus(video,message){
+ let status=video.parentElement.querySelector(".v9-video-status");
+ if(!status){status=document.createElement("button");status.type="button";status.className="v9-video-status";status.dataset.v9Action="retry-video";video.parentElement.appendChild(status);}
+ status.textContent=message;status.hidden=false;status.dataset.targetVideo=video.dataset.v9HeroVideo!==undefined?"hero":"feed";
+}
+function hideVideoStatus(video){const status=video.parentElement.querySelector(".v9-video-status");if(status)status.hidden=true;}
+function tryPlay(video){
+ if(!video||!video.isConnected)return;
+ const p=video.play();
+ if(p&&p.then)p.then(()=>{hideVideoStatus(video);}).catch(()=>{showVideoStatus(video,chapterSoundEnabled?"Tap to play video":"Tap to start your reading film");});
+}
+function prepareVideo(video,isHero=false){
+ if(video.dataset.v9Prepared)return;
+ video.dataset.v9Prepared="1";video.loop=true;video.playsInline=true;video.setAttribute("playsinline","");
+ video.preload=isHero?"auto":"metadata";video.muted=!chapterSoundEnabled;
+ video.defaultPlaybackRate=isHero?.68:1;video.playbackRate=isHero?.68:1;
+ video.addEventListener("error",()=>{
+  const fallback=video.dataset.v9Fallback;
+  if(fallback&&!video.dataset.v9FallbackUsed){video.dataset.v9FallbackUsed="1";video.src=fallback;video.load();}
+  else showVideoStatus(video,"Video unavailable · Tap to retry");
+ });
+ video.addEventListener("stalled",()=>{if(video.readyState<2)showVideoStatus(video,"Still loading · Tap to retry");});
+ video.addEventListener("playing",()=>hideVideoStatus(video));
+}
+function enableChapterSound(){
+ chapterSoundEnabled=true;
+ document.querySelectorAll(".v9-feature-video").forEach(video=>{
+  video.muted=false;video.volume=1;
+  if(video.dataset.v9HeroVideo!==undefined){video.playbackRate=.68;video.defaultPlaybackRate=.68;}
+  if(video.getBoundingClientRect().height>0)tryPlay(video);
+ });
+ const b=document.querySelector(".v9-sound-toggle span");if(b)b.textContent="Sound on";
+ document.querySelectorAll(".v9-ambient-sound").forEach(b=>b.textContent="♫ Sound on");
+}
 function initFeedVideos(){
  const videos=[...document.querySelectorAll("[data-feed-video]")];
+ const hero=document.querySelector("[data-v9-hero-video]");
+ if(hero){
+  prepareVideo(hero,true);
+  if(hero.readyState===0)hero.load();
+  if(hero.readyState>=2)tryPlay(hero);else hero.addEventListener("canplay",()=>tryPlay(hero),{once:true});
+ }
  if(!videos.length)return;
- const prepare=video=>{
-  if(video.dataset.v9FeedReady)return;
-  video.dataset.v9FeedReady="1";video.muted=true;video.loop=true;video.playsInline=true;video.preload="auto";video.playbackRate=.68;video.defaultPlaybackRate=.68;
-  video.addEventListener("error",()=>{
-   const fallback=video.dataset.v9Fallback;
-   if(fallback&&!video.dataset.v9FallbackUsed){video.dataset.v9FallbackUsed="1";video.src=fallback;video.load();}
-  });
- };
+ videos.forEach(video=>prepareVideo(video,false));
  if(!("IntersectionObserver"in window)){
-  videos.forEach(video=>{prepare(video);video.load();video.play().catch(()=>{});});
+  videos.forEach(video=>{video.load();tryPlay(video);});
   return;
  }
- if(!feedVideoObserver)feedVideoObserver=new IntersectionObserver(entries=>{
+ if(feedVideoObserver)feedVideoObserver.disconnect();
+ feedVideoObserver=new IntersectionObserver(entries=>{
   entries.forEach(entry=>{
    const video=entry.target;
-   if(entry.isIntersecting){
-    prepare(video);if(video.readyState===0)video.load();
-    const play=()=>{video.playbackRate=.68;video.play().catch(()=>{});};
-    if(video.readyState>=2)play();else video.addEventListener("canplay",play,{once:true});
-   }else{video.pause();}
+   if(entry.isIntersecting&&entry.intersectionRatio>=.35){
+    if(video.readyState===0)video.load();
+    if(video.readyState>=2)tryPlay(video);
+    else if(!video.dataset.waitingCanPlay){video.dataset.waitingCanPlay="1";video.addEventListener("canplay",()=>{delete video.dataset.waitingCanPlay;if(video.isConnected&&video.getBoundingClientRect().height>0)tryPlay(video);},{once:true});}
+   }else video.pause();
   });
- },{root:null,rootMargin:"220px 0px",threshold:.12});
- videos.forEach(video=>{prepare(video);feedVideoObserver.observe(video);});
+ },{root:null,rootMargin:"80px 0px",threshold:[0,.35,.6]});
+ videos.forEach(video=>feedVideoObserver.observe(video));
+}
+function retryChapterVideo(button){
+ const hero=button.dataset.targetVideo==="hero";
+ const video=hero?document.querySelector("[data-v9-hero-video]"):button.parentElement.querySelector("video");
+ if(!video)return;
+ video.dataset.v9FallbackUsed="";video.load();video.muted=!chapterSoundEnabled;
+ const play=()=>{if(hero){video.playbackRate=.68;video.defaultPlaybackRate=.68;}tryPlay(video);};
+ if(video.readyState>=2)play();else video.addEventListener("canplay",play,{once:true});
 }
 let promptTimer=null;
 export function v9AfterRender({page}={}){
@@ -88,7 +131,7 @@ export function v9AfterRender({page}={}){
  if(video&&!video.dataset.v9Initialized){
   video.dataset.v9Initialized="1";
   const play=()=>{video.muted=true;video.loop=true;video.playsInline=true;video.defaultPlaybackRate=.68;video.playbackRate=.68;const p=video.play();if(p&&p.catch)p.catch(()=>{});};
-  video.addEventListener("error",()=>{const fallback=video.dataset.v9Fallback;if(fallback&&video.getAttribute("src")!==fallback){video.src=fallback;video.load();play();}},{once:true});
+  video.addEventListener("error",()=>{const fallback=video.dataset.v9Fallback;if(fallback&&video.getAttribute("src")!==fallback){video.src=fallback;video.load();}else showVideoStatus(video,"Opening film unavailable · Tap to retry");});
   if(video.readyState>=2)play();else video.addEventListener("canplay",play,{once:true});
  }
  initFeedVideos();
@@ -115,7 +158,7 @@ document.addEventListener("click",e=>{
  if(action==="photo"||action==="handwriting"||action==="gallery"){e.preventDefault();e.stopImmediatePropagation();const id=action==="photo"?"camera-media":action==="handwriting"?"handwriting-media":"post-media";const input=document.getElementById(id);if(input)input.click();return;}
  if(action==="open-sound"){e.preventDefault();e.stopImmediatePropagation();localStorage.setItem("chapter-v9-music-prompt","seen");const p=document.getElementById("v9-music-prompt");if(p)p.remove();const nav=document.querySelector('[data-action="navigate"][data-page="sound"]');if(nav)nav.click();return;}
  if(action==="dismiss-music"){e.preventDefault();e.stopImmediatePropagation();localStorage.setItem("chapter-v9-music-prompt","seen");const p=document.getElementById("v9-music-prompt");if(p)p.remove();return;}
- if(action==="toggle-hero-sound"||action==="toggle-feed-sound"){e.preventDefault();e.stopImmediatePropagation();const v=action==="toggle-hero-sound"?document.querySelector("[data-v9-hero-video]"):b.closest("[data-v9-ambient-reel]")?.querySelector("video");if(v){v.muted=!v.muted;const label=b.querySelector("span");if(label)label.textContent=v.muted?"Tap for sound":"Sound on";if(v.paused)v.play().catch(()=>{});}return;}
+ if(action==="toggle-hero-sound"||action==="toggle-feed-sound"){e.preventDefault();e.stopImmediatePropagation();if(!chapterSoundEnabled){enableChapterSound();}else{const v=action==="toggle-hero-sound"?document.querySelector("[data-v9-hero-video]"):b.closest("[data-v9-ambient-reel]")?.querySelector("video");if(v){v.muted=!v.muted;if(v.muted)chapterSoundEnabled=false;else tryPlay(v);const label=b.querySelector("span");if(label)label.textContent=v.muted?"Tap for sound":"Sound on";}}return;}
  if(action==="notifications"){e.preventDefault();e.stopImmediatePropagation();openNotifications();return;}
  if(action==="close-notifications"){e.preventDefault();e.stopImmediatePropagation();const p=document.getElementById("v9-notification-panel");if(p)p.remove();return;}
  if(action==="enable-notifications"){e.preventDefault();e.stopImmediatePropagation();enableNotifications().catch(()=>{});return;}
