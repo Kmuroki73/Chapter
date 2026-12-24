@@ -1,0 +1,30 @@
+name: Chapter production dist
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  build-dist:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Chapter
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check source
+        run: npm run check
+      - name: Build static PWA
+        run: npm run build
+      - name: Verify output
+        run: test -s dist/index.html
+      - name: Package dist
+        run: cd dist && zip -qr ../Chapter-dist.zip .
+      - name: Upload downloadable dist
+        uses: actions/upload-artifact@v4
+        with:
+          name: Chapter-dist
+          path: Chapter-dist.zip
+          if-no-files-found: error
+          retention-days: 14
