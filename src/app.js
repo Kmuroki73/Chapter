@@ -165,7 +165,8 @@ function categoryChips(active){
   return '<div class="category-strip">'+allowed.map(c=>'<button class="category-chip '+(active===c?"selected":"")+'" data-action="category" data-value="'+esc(c)+'">'+esc(c)+'</button>').join("")+(state.adultOn?'':'<button class="category-chip adult-chip" data-action="adult-toggle">18+ shelf</button>')+'</div>';
 }
 function videoFallbackPath(value){
-  const url=String(value || "").trim();
+  const url=String(value || "").trim(),path=url.split(/[?#]/)[0];
+  if(path==="/d8ad03c6b4f94076fcac6210e59644d7.mp4"||path==="/public/d8ad03c6b4f94076fcac6210e59644d7.mp4")return "/public/3d682a0ea92b2f569e7dcaa7c02743ea.mp4";
   return /^\/(?!public\/)[^/?#]+\.(?:mp4|webm|mov)(?:[?#].*)?$/i.test(url) ? "/public"+url : "";
 }
 function postMediaMarkup(post,compact,actions){
