@@ -1,4 +1,4 @@
-# Chapter V8 — the social reading room
+# Chapter V9 — the living reading room
 
 Chapter keeps the original promise of the reading club: a practical personal library, real reading progress and a record of the books that shape a reader. V8 builds a social discovery layer around that foundation.
 
@@ -60,3 +60,17 @@ Readers should upload only media and text they own or have permission to share. 
 ## What is deliberately not claimed
 
 The app has not been independently security-audited, accessibility-certified or browser-tested on every device. Social counts and community features depend on applying the V8 Supabase migration. Cloudflare deployment must complete before the public domain reflects this commit.
+
+
+## V9 — The living reading room
+
+- Full-width portrait coffee-and-book opening film, muted autoplay, slow-motion playback, tap-for-sound, and a bundled reading-video fallback.
+- Vertical discovery feed with horizontal swipe carousels for multi-image reading stories.
+- Trending reader feed ranked by engagement.
+- Chapter Sound mood page with Spotify-inspired artwork and links to open music in Spotify. Spotify playback/OAuth is not embedded.
+- Personalized Night Owl greeting and a local reading-time estimate.
+- Browser notification permission panel, requested only after a reader taps Enable.
+- Photo capture, press-and-hold video capture, gallery uploads, and handwriting-photo transcription. OCR text stays editable before publication.
+- Reader notification and reading-session schema migration at supabase/migrations/202612240003_chapter_v9_reader_experience.sql.
+
+The V9 opening-film path is /chapter-coffee-book-v9.mp4. The GitHub file connector used for this commit supports text blobs; the uploaded MP4 is not included as a repository binary in this commit. Until it is uploaded to public/, the V9 player falls back to the existing bundled reading clip. Cloudflare Pages still uses npm run build and dist/.

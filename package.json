@@ -1,8 +1,8 @@
 {
-  "name":"chapter-v8-social-reading",
+  "name":"chapter-v9-living-reading-room",
   "private":true,
-  "version":"8.0.0",
+  "version":"9.0.0",
   "type":"module",
-  "description":"Chapter — a social home for reading, discovery and literary community.",
+  "description":"Chapter — the living reading room.",
   "scripts":{"build":"node scripts/build.mjs","check":"node scripts/check.mjs"}
 }

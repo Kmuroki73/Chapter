@@ -21,9 +21,13 @@ for(const file of targets){
 const html=await readFile(path.join(ROOT,"index.html"),"utf8");
 if(!html.includes('id="chapter-app"') || !html.includes('type="module" src="/src/app.js"') || !html.includes('href="/assets/chapter.css"')) fail("The Chapter entry page is missing its app mount, module or stylesheet.");
 const app=await readFile(path.join(ROOT,"src/app.js"),"utf8");
-for(const feature of ["function homePage","function storyPage","function discoverPage","function shelfPage","function clubsPage","function challengesPage","function publishPost","function publishStory","function toggleLike","function openComments","function searchCatalogue","function openCreateShelf"]) {
+for(const feature of ["function homePage","function trendingPage","function soundPage","function storyPage","function discoverPage","function shelfPage","function clubsPage","function challengesPage","function publishPost","function publishStory","function toggleLike","function openComments","function searchCatalogue","function openCreateShelf"]) {
  if(!app.includes(feature)) fail("Missing app feature: "+feature);
 }
+const v9=await readFile(path.join(ROOT,"src/v9.js"),"utf8");
+for(const feature of ["v9HomePage","v9TrendingPage","v9SoundPage","v9AfterRender","chapter-coffee-book-v9.mp4","playbackRate"]){if(!v9.includes(feature))fail("Missing V9 experience: "+feature);}
+const v9css=await readFile(path.join(ROOT,"assets/chapter-v9.css"),"utf8");
+for(const feature of [".v9-feature",".v9-sound-page",".v9-composer-tools"]){if(!v9css.includes(feature))fail("Missing V9 styling: "+feature);}
 const data=await readFile(path.join(ROOT,"src/data.js"),"utf8");
 const media=[...data.matchAll(/(?:img|vid)\("([^"]+\.(?:webp|mp4))"/g)].map(m=>m[1]);
 for(const url of media){
