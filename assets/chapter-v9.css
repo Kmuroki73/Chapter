@@ -577,3 +577,29 @@ h1,h2,h3,.brand,.post-title-button h3,.hot-take p,.v9-community-invite h2,.v9-pa
   .chapter-v9 .v9-reel-progress i{animation:none}
   .chapter-v9 .post-card,.chapter-v9 button{scroll-behavior:auto;transition:none}
 }
+
+
+/* Final theme pass: readable mood controls and balanced mobile navigation. */
+.chapter-v9[data-theme] .v9-home-tools{
+  color:var(--text);
+  background:var(--surface);
+  border-bottom-color:var(--line);
+}
+.chapter-v9[data-theme] .v9-feed-context small{color:var(--muted)}
+.chapter-v9[data-theme] .v9-feed-context strong{color:var(--text)}
+.chapter-v9[data-theme="dark"] .mobile-nav{
+  background:rgba(34,51,40,.97);
+  border-color:rgba(236,224,197,.22);
+  box-shadow:0 -8px 24px rgba(0,0,0,.18);
+}
+.chapter-v9[data-theme="dark"] .mobile-nav-item{color:#c4cbbc}
+.chapter-v9[data-theme="dark"] .mobile-nav-item.active{color:#f4cf90}
+.chapter-v9[data-theme="dark"] .mobile-create{background:#f4cf90;color:#24372a}
+.chapter-v9[data-theme="light"] .mobile-nav{
+  background:rgba(255,250,241,.97);
+  border-color:#d7d3c4;
+  box-shadow:0 -8px 24px rgba(36,55,42,.08);
+}
+.chapter-v9[data-theme="light"] .mobile-nav-item{color:#526458}
+.chapter-v9[data-theme="light"] .mobile-nav-item.active{color:#205638}
+.chapter-v9[data-theme="light"] .mobile-create{background:#2c6645;color:#fffaf1}
