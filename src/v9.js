@@ -47,7 +47,19 @@ function hideVideoStatus(video){const status=video.parentElement.querySelector("
 function tryPlay(video){
  if(!video||!video.isConnected)return;
  const p=video.play();
- if(p&&p.then)p.then(()=>{hideVideoStatus(video);}).catch(()=>{showVideoStatus(video,chapterSoundEnabled?"Tap to play video":"Tap to start your reading film");});
+ if(p&&p.then)p.then(()=>{
+  hideVideoStatus(video);
+  if(video.dataset.v9AutoplayMuted==="1")showVideoStatus(video,"Tap for sound");
+ }).catch(()=>{
+  if(chapterSoundEnabled&&!video.muted){
+   video.dataset.v9AutoplayMuted="1";video.dataset.v9SettingMute="1";video.muted=true;delete video.dataset.v9SettingMute;
+   const mutedPlay=video.play();
+   if(mutedPlay&&mutedPlay.then)mutedPlay.then(()=>showVideoStatus(video,"Tap for sound")).catch(()=>showVideoStatus(video,"Tap to play video"));
+   else showVideoStatus(video,"Tap for sound");
+   return;
+  }
+  showVideoStatus(video,chapterSoundEnabled?"Tap to play video":"Tap to start your reading film");
+ });
 }
 function videoMuteKey(video){
  let path=video.getAttribute("src")||video.currentSrc||"";
@@ -66,7 +78,7 @@ function prepareVideo(video,isHero=false){
  video.defaultPlaybackRate=1;video.playbackRate=1;
  const trimTail=Number(video.dataset.v9TailTrim||0);
  if(trimTail>0)video.addEventListener("timeupdate",()=>{const stopAt=video.duration-trimTail;if(Number.isFinite(stopAt)&&stopAt>2&&video.currentTime>=stopAt)video.currentTime=0;});
- video.addEventListener("volumechange",()=>{if(!video.dataset.v9SettingMute)localStorage.setItem(videoMuteKey(video),video.muted?"1":"0");});
+ video.addEventListener("volumechange",()=>{if(!video.dataset.v9SettingMute&&!video.dataset.v9AutoplayMuted)localStorage.setItem(videoMuteKey(video),video.muted?"1":"0");});
  video.addEventListener("error",()=>{
   const fallback=video.dataset.v9Fallback;
   if(fallback&&!video.dataset.v9FallbackUsed){video.dataset.v9FallbackUsed="1";video.src=fallback;video.load();video.addEventListener("canplay",()=>tryPlay(video),{once:true});}
@@ -115,7 +127,7 @@ function retryChapterVideo(button){
  const hero=button.dataset.targetVideo==="hero";
  const video=hero?document.querySelector("[data-v9-hero-video]"):button.parentElement.querySelector("video");
  if(!video)return;
- video.dataset.v9FallbackUsed="";video.load();video.muted=!chapterSoundEnabled;
+ video.dataset.v9FallbackUsed="";delete video.dataset.v9AutoplayMuted;video.load();video.muted=!chapterSoundEnabled;
  const play=()=>{if(hero){video.playbackRate=1;video.defaultPlaybackRate=1;}tryPlay(video);};
  if(video.readyState>=2)play();else video.addEventListener("canplay",play,{once:true});
 }
