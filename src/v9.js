@@ -60,7 +60,7 @@ function prepareVideo(video,isHero=false){
  if(video.dataset.v9Prepared)return;
  video.dataset.v9Prepared="1";video.loop=true;video.playsInline=true;video.setAttribute("playsinline","");
  video.preload=isHero?"auto":"metadata";video.muted=!chapterSoundEnabled;
- video.defaultPlaybackRate=isHero?.68:1;video.playbackRate=isHero?.68:1;
+ video.defaultPlaybackRate=isHero ? .68 : 1;video.playbackRate=isHero ? .68 : 1;
  video.addEventListener("error",()=>{
   const fallback=video.dataset.v9Fallback;
   if(fallback&&!video.dataset.v9FallbackUsed){video.dataset.v9FallbackUsed="1";video.src=fallback;video.load();}
@@ -157,6 +157,7 @@ document.addEventListener("click",e=>{
  if(action==="camera"){e.preventDefault();e.stopImmediatePropagation();if(!holdTriggered){const input=document.getElementById("camera-media");if(input)input.click();}holdTriggered=false;return;}
  if(action==="photo"||action==="handwriting"||action==="gallery"){e.preventDefault();e.stopImmediatePropagation();const id=action==="photo"?"camera-media":action==="handwriting"?"handwriting-media":"post-media";const input=document.getElementById(id);if(input)input.click();return;}
  if(action==="open-sound"){e.preventDefault();e.stopImmediatePropagation();localStorage.setItem("chapter-v9-music-prompt","seen");const p=document.getElementById("v9-music-prompt");if(p)p.remove();const nav=document.querySelector('[data-action="navigate"][data-page="sound"]');if(nav)nav.click();return;}
+ if(action==="retry-video"){e.preventDefault();e.stopImmediatePropagation();retryChapterVideo(b);return;}
  if(action==="dismiss-music"){e.preventDefault();e.stopImmediatePropagation();localStorage.setItem("chapter-v9-music-prompt","seen");const p=document.getElementById("v9-music-prompt");if(p)p.remove();return;}
  if(action==="toggle-hero-sound"||action==="toggle-feed-sound"){e.preventDefault();e.stopImmediatePropagation();if(!chapterSoundEnabled){enableChapterSound();}else{const v=action==="toggle-hero-sound"?document.querySelector("[data-v9-hero-video]"):b.closest("[data-v9-ambient-reel]")?.querySelector("video");if(v){v.muted=!v.muted;if(v.muted)chapterSoundEnabled=false;else tryPlay(v);const label=b.querySelector("span");if(label)label.textContent=v.muted?"Tap for sound":"Sound on";}}return;}
  if(action==="notifications"){e.preventDefault();e.stopImmediatePropagation();openNotifications();return;}
