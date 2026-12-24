@@ -74,6 +74,15 @@ function initFeedVideos(){
 let promptTimer=null;
 export function v9AfterRender({page}={}){
  document.documentElement.classList.add("chapter-v9");document.body.dataset.chapterPage=page||"home";
+ if(!document.documentElement.dataset.v9ImageFallback){
+  document.documentElement.dataset.v9ImageFallback="1";
+  document.addEventListener("error",event=>{
+   const img=event.target;
+   if(img&&img.tagName==="IMG"&&img.classList.contains("post-image")&&!img.dataset.fallbackUsed){
+    img.dataset.fallbackUsed="1";img.src="/book-placeholder.svg";img.classList.add("image-fallback");
+   }
+  },true);
+ }
  if(!sessionStorage.getItem("chapter-v9-intro-seen")){sessionStorage.setItem("chapter-v9-intro-seen","1");const intro=document.createElement("div");intro.className="v9-intro-splash";intro.innerHTML='<span class="v9-intro-mark">C</span><span class="v9-intro-word">chapter<span>.</span></span>';document.body.appendChild(intro);setTimeout(()=>intro.classList.add("leave"),950);setTimeout(()=>intro.remove(),1450);}
  const video=document.querySelector("[data-v9-hero-video]");
  if(video&&!video.dataset.v9Initialized){
