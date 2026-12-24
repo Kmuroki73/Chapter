@@ -131,13 +131,13 @@ export const SEED_POSTS = [
     media_items:[vid("/fb99ed1e8d13a0195cf71774d30e2ddd.mp4","/fb99ed1e8d13a0195cf71774d30e2ddd.mp4","Four books to rethink desire and attention")]
   },
   {
-    id:"80000000-0000-4000-8000-000000000012", curated:true, post_type:"video", category:"Philosophy",
+    id:"80000000-0000-4000-8000-000000000012", curated:true, post_type:"video", category:"Reading life",
     creator_label:"Reader video", creator_handle:"Community clip",
-    title:"A passage about the world within you", book_title:"The World Is in You All", book_author:"Title shown in the uploaded clip",
-    body:"A highlighted passage that turns the reader's attention inward.",
-    hot_take:"The best passages sometimes work like a mirror: they make you notice a thought you hadn't quite put into words.",
-    mood_tags:["Reflective","Curious"], season_tags:["Autumn","Winter"], weather_tags:["Cloudy","Rainy"], music_tags:["Ambient","Silence"],
-    media_items:[vid("/d8ad03c6b4f94076fcac6210e59644d7.mp4","/d8ad03c6b4f94076fcac6210e59644d7.mp4","A passage about the world within you")]
+    title:"A quiet reading routine", book_title:"Make room for a few pages", book_author:"A reading-life practice",
+    body:"A small video about making space for a few pages in a busy day.",
+    hot_take:"The easiest way to begin is to make one reliable pocket of quiet and let the book meet you there.",
+    mood_tags:["Reflective","Low energy"], season_tags:["Autumn","Winter"], weather_tags:["Cloudy","Rainy"], music_tags:["Ambient","Silence"],
+    media_items:[vid("/3d682a0ea92b2f569e7dcaa7c02743ea.mp4","/3d682a0ea92b2f569e7dcaa7c02743ea.mp4","A quiet reading routine")]
   },
   {
     id:"80000000-0000-4000-8000-000000000013", curated:true, post_type:"video", category:"Personal growth",

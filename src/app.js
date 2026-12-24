@@ -14,7 +14,9 @@ const timeAgo = value => {
   const hours=Math.floor(mins/60); if(hours<24) return hours+"h ago";
   return Math.floor(hours/24)+"d ago";
 };
-const mediaType = item => item && item.type === "video" ? "video" : "image";
+const mediaType = item => item && item.type === "video" ? "video" : item && item.type === "audio" ? "audio" : "image";
+const mediaUrl = value => {const url=String(value||"").trim();return /^\/(?!public\/)[^/?#]+\.(?:mp4|webm|mov|m4v|webp|png|jpe?g|gif)(?:[?#].*)?$/i.test(url)?"/public"+url:url;};
+const loadStickyNotes=()=>{try{return JSON.parse(localStorage.getItem("chapter-sticky-notes")||"{}")||{};}catch{return {};}};
 const getPostId = post => String(post.id || post.slug || "");
 const state = {
   page:"home", feedMode:"For you", category:"All", searchQuery:"",
@@ -27,7 +29,8 @@ const state = {
   profile:null, liked:new Set(), bookmarked:new Set(), followed:new Set(),
   slideIndex:{}, viewer:null, storyViewer:null, commentsFor:null, searchResults:[],
   selectedBook:null, editions:[], shelfFilter:"All books", shelfView:"grid",
-  modalMode:"", authMode:"email", authPhoneStep:false, postMode:"post",
+  modalMode:"", authMode:"email", authPhoneStep:false, postMode:"post", featuredStoryIndex:0,
+  stickyNotes:loadStickyNotes(), cookiesAccepted:localStorage.getItem("chapter-cookie-choice")==="accepted",
   pendingFiles:[], storyDraft:false, busy:false, error:"", success:""
 };
 const PAGE_LABELS = [
@@ -86,18 +89,32 @@ function chapterMarkSvg(){return "<svg class=\"chapter-mark-svg\" viewBox=\"0 0 
 function navButton(page,label,iconText){
   return '<button class="nav-link '+(state.page===page?"active":"")+'" data-action="navigate" data-page="'+page+'"><span>'+iconText+'</span><b>'+label+'</b></button>';
 }
+const FEATURED_STORIES=[
+ {kind:"video",title:"The Happiness Trap",creator:"Books for Life GH",src:"/public/db6b5276c37bf32ec6a610b77a2a14d4.mp4",cover:"/public/85c83d19576e415fe825518b3f10c78b.webp",caption:"A page to pause, notice, and begin again."},
+ {kind:"video",title:"Rethink desire",creator:"Shredded Shelf",src:"/public/fb99ed1e8d13a0195cf71774d30e2ddd.mp4",cover:"/public/099982c71569325f9c60991cb3f85dcc.webp",caption:"Books that turn our attention toward what matters."},
+ {kind:"video",title:"A quiet reading ritual",creator:"Chapter readers",src:"/public/3d682a0ea92b2f569e7dcaa7c02743ea.mp4",cover:"/public/4d9a78f253b4775f6926d0e047748ff3.webp",caption:"A thought that brings the reading back to you."},
+ {kind:"image",title:"A city of hope",creator:"Books for Life GH",src:"/public/4d9a78f253b4775f6926d0e047748ff3.webp",cover:"/public/4d9a78f253b4775f6926d0e047748ff3.webp",caption:"A passage to keep close."},
+ {kind:"image",title:"Begin living",creator:"Chapter readers",src:"/public/099982c71569325f9c60991cb3f85dcc.webp",cover:"/public/099982c71569325f9c60991cb3f85dcc.webp",caption:"Don't leave the small meaningful things for later."}
+];
+function featuredStoriesMarkup(){
+ return '<div class="featured-stories" aria-label="Featured reading stories"><div class="featured-story-list">'+FEATURED_STORIES.map((story,index)=>'<button class="featured-story-bubble '+(story.kind==="video"?"has-video":"has-image")+'" data-action="open-featured-story" data-index="'+index+'" aria-label="Open '+attr(story.title)+' story"><span class="featured-story-ring"><span class="featured-story-cover" style="--story-cover:url(&quot;'+attr(story.cover)+'&quot;)">'+(story.kind==="video"?'<i aria-hidden="true">▶</i>':'')+'</span></span><small>'+esc(story.title)+'</small></button>').join("")+'<button class="featured-story-bubble own-featured-story" data-action="compose-story" aria-label="Add your story"><span class="featured-story-ring"><span class="featured-story-cover">＋</span></span><small>Your story</small></button></div></div>';
+}
 function shell(content){
   const nav=PAGE_LABELS.map(p=>navButton(p[0],p[1],p[2])).join("");
   const mobileItems=[["home","Home","⌂"],["clubs","Friends","♧"],["shelf","Shelf","▤"],["discover","Search","⌕"]];
   const shortNav=mobileItems.map(p=>'<button class="mobile-nav-item '+(state.page===p[0]?"active":"")+'" data-action="navigate" data-page="'+p[0]+'"><span>'+p[2]+'</span><small>'+p[1]+'</small></button>').join("");
-  return '<div class="app-shell"><aside class="sidebar"><button class="brand" data-action="navigate" data-page="home"><span class="brand-mark">'+chapterMarkSvg()+'</span><span>chapter<span class="brand-dot">.</span></span></button><p class="nav-eyebrow">YOUR READING LIFE</p><nav>'+nav+'</nav><div class="sidebar-bottom"><div class="tiny-note"><span class="tiny-dot"></span> A little more room for stories.</div><button class="sidebar-create" data-action="compose">＋ Share a reading moment</button><div class="sidebar-foot"><button data-action="theme-cycle">◐ '+(state.theme==="system"?"System theme":state.theme==="dark"?"Dark mode":"Light mode")+'</button><button data-action="profile">'+(getUser()?"Your profile":"Sign in")+'</button></div></div></aside><section class="app-main"><header class="topbar"><button class="brand mobile-brand" data-action="navigate" data-page="home"><span class="brand-mark">'+chapterMarkSvg()+'</span><span>chapter<span class="brand-dot">.</span></span></button><label class="global-search"><span>⌕</span><input id="global-search" value="'+esc(state.searchQuery)+'" placeholder="Search books or authors…"><kbd>↵</kbd></label><div class="top-actions"><button class="icon-button v9-top-action" title="Chapter Sound" data-action="navigate" data-page="sound">♫</button><button class="icon-button v9-top-action" title="Notifications" data-v9-action="notifications">♧</button><button class="icon-button" title="Toggle theme" data-action="theme-cycle">◐</button><button class="avatar-button" data-action="profile">'+esc(displayName().slice(0,1).toUpperCase())+'</button></div></header><main id="page-content" class="page-content">'+content+'</main></section><nav class="mobile-nav">'+shortNav+'<button class="mobile-create" data-action="compose" aria-label="Write a post">✎</button><button class="mobile-nav-item" data-action="profile"><span>◉</span><small>Me</small></button></nav><div id="modal-root"></div><div id="toast-root" class="toast" role="status" aria-live="polite"></div></div>';
+  const cookieNotice='<aside class="cookie-notice" role="dialog" aria-label="Cookie preferences"><span class="cookie-icon" aria-hidden="true">✦</span><div><b>A small note about cookies</b><p>Chapter uses essential storage for sign-in and your reading preferences.</p></div><button data-action="accept-cookies">Accept</button></aside>';
+  return '<div class="app-shell"><aside class="sidebar"><button class="brand" data-action="navigate" data-page="home"><span class="brand-mark">'+chapterMarkSvg()+'</span><span>chapter<span class="brand-dot">.</span></span></button><p class="nav-eyebrow">YOUR READING LIFE</p><nav>'+nav+'</nav><div class="sidebar-bottom"><div class="tiny-note"><span class="tiny-dot"></span> A little more room for stories.</div><button class="sidebar-create" data-action="compose">＋ Share a reading moment</button><div class="sidebar-foot"><button data-action="theme-cycle">◐ '+(state.theme==="system"?"System theme":state.theme==="dark"?"Dark mode":"Light mode")+'</button><button data-action="profile">'+(getUser()?"Your profile":"Sign in")+'</button></div></div></aside><section class="app-main"><header class="topbar"><div class="topbar-brand-row"><button class="brand mobile-brand" data-action="navigate" data-page="home"><span class="brand-mark">'+chapterMarkSvg()+'</span><span>chapter<span class="brand-dot">.</span></span></button><div class="top-actions"><button class="icon-button v9-top-action" title="Chapter Sound" data-action="navigate" data-page="sound">♫</button><button class="icon-button v9-top-action" title="Notifications" data-v9-action="notifications">♧</button><button class="icon-button" title="Toggle theme" data-action="theme-cycle">◐</button><button class="avatar-button" data-action="profile">'+esc(displayName().slice(0,1).toUpperCase())+'</button></div></div>'+featuredStoriesMarkup()+'<label class="global-search"><span>⌕</span><input id="global-search" value="'+esc(state.searchQuery)+'" placeholder="Search books or authors…"><kbd>↵</kbd></label></header><main id="page-content" class="page-content">'+content+'</main></section><nav class="mobile-nav">'+shortNav+'<button class="mobile-create" data-action="compose" aria-label="Write a post">✎</button><button class="mobile-nav-item" data-action="profile"><span>◉</span><small>Me</small></button></nav><div id="modal-root"></div><div id="toast-root" class="toast" role="status" aria-live="polite"></div>'+(state.cookiesAccepted?"":cookieNotice)+'</div>';
 }
 function ritualMarkup(){
   return '<section class="ritual-panel"><div class="ritual-copy"><span class="eyebrow">THE READING MOMENT</span><h1>Find a story that <em>meets you here.</em></h1><p>Tell Chapter how the day feels. We’ll bring the right kind of reading closer.</p><button class="text-link" data-action="navigate" data-page="discover">Explore the whole library <span>↗</span></button></div><div class="ritual-filters"><label><span>01 · Mood</span><select data-pref="mood">'+MOODS.map(x=>'<option '+(state.mood===x?"selected":"")+'>'+esc(x)+'</option>').join("")+'</select></label><label><span>02 · Weather</span><select data-pref="weather">'+WEATHER.map(x=>'<option '+(state.weather===x?"selected":"")+'>'+esc(x)+'</option>').join("")+'</select></label><label><span>03 · Season</span><select data-pref="season">'+seasonChoices.map(x=>'<option '+(state.season===x?"selected":"")+'>'+esc(x)+'</option>').join("")+'</select></label><label><span>04 · Soundtrack</span><select data-pref="music">'+MUSIC.map(x=>'<option '+(state.music===x?"selected":"")+'>'+esc(x)+'</option>').join("")+'</select></label><button class="ritual-submit" data-action="apply-ritual">Find my reading mood <span>↗</span></button></div></section>';
 }
 function readingMoodMarkup(){
-  const icons=["✧","☾","⌕","✦","♡","↗","☁","☕","⛰","✺"];
-  return '<div class="modal-heading"><div><span class="eyebrow">SET THE TONE</span><h2>What kind of page do you need?</h2><p>Choose a mood and Chapter will tune your reading feed around it.</p></div><button class="close-button" data-action="close-modal" aria-label="Close mood picker">×</button></div><div class="v9-mood-grid">'+MOODS.map((m,i)=>'<button class="v9-mood-option '+(state.mood===m?"selected":"")+'" data-action="set-reading-mood" data-value="'+esc(m)+'"><span aria-hidden="true">'+icons[i]+'</span><b>'+esc(m)+'</b>'+(state.mood===m?'<i aria-label="Selected">✓</i>':'')+'</button>').join("")+'</div><p class="v9-mood-footnote">Your recommendations refresh as soon as you choose.</p>';
+ const option=(kind,value,current)=>'<button class="ritual-choice '+(value===current?"selected":"")+'" data-action="set-reading-ritual" data-kind="'+kind+'" data-value="'+esc(value)+'">'+esc(value)+(value===current?'<i aria-hidden="true">✓</i>':'')+'</button>';
+ const music=["Silence","Instrumentals","Ambient","Soundtracks","With lyrics"];
+ const moods=["Reflective","Hopeful","Curious","Escapist","Romantic","Adventurous","Overwhelmed","Low energy","Challenged","Inspired"];
+ const weather=["Any","Sunny","Warm","Cloudy","Rainy","Cool","Windy","Snowy"];
+ return '<div class="v9-ritual-dialog"><div class="ritual-intro"><span class="eyebrow">MAKE A LITTLE SPACE</span><h2>What sounds right for reading?</h2><p>Choose the feeling around your next page. Your feed shifts with you.</p><button class="close-button" data-action="close-modal" aria-label="Close reading mood">×</button></div><div class="v9-ritual-grid"><section class="v9-ritual-card music"><span class="ritual-icon" aria-hidden="true">♫</span><small>THE SOUND AROUND IT</small><h3>Music + reading</h3><p>Find a soundtrack for the page.</p><div class="ritual-choices">'+music.map(x=>option("music",x,state.music)).join("")+'</div></section><section class="v9-ritual-card feeling"><span class="ritual-icon" aria-hidden="true">✧</span><small>THE FEELING YOU NEED</small><h3>Mood + reading</h3><p>Let the story meet you where you are.</p><div class="ritual-choices">'+moods.map(x=>option("mood",x,state.mood)).join("")+'</div></section><section class="v9-ritual-card weather"><span class="ritual-icon" aria-hidden="true">☁</span><small>THE WEATHER OUTSIDE</small><h3>Weather + reading</h3><p>Choose the atmosphere around you.</p><div class="ritual-choices">'+weather.map(x=>option("weather",x,state.weather)).join("")+'</div><button class="ritual-low-mood" data-action="set-reading-ritual" data-kind="low-mood" data-value="Low energy">☾ Not in the mood? Find a gentle page.</button></section></div><p class="v9-ritual-footnote">The feed reshapes as soon as you choose.</p></div>';
 }
 function readingPlanMarkup(post){
   const date=new Date();
@@ -153,25 +170,28 @@ function videoFallbackPath(value){
 }
 function postMediaMarkup(post,compact,actions){
   const items=Array.isArray(post.media_items)?post.media_items:[];
-  if(!items.length) return "";
-  const id=getPostId(post), index=state.slideIndex[id] || 0;
+  const visuals=items.filter(item=>mediaType(item)!=="audio"), soundtrack=items.find(item=>mediaType(item)==="audio");
+  const id=getPostId(post), index=Math.min(state.slideIndex[id]||0,Math.max(0,visuals.length-1));
+  const soundtrackMarkup=soundtrack?'<div class="post-soundtrack"><span aria-hidden="true">♫</span><div><b>Post soundtrack</b><small>'+esc(soundtrack.name||"Reader-selected music")+'</small></div><audio controls preload="none" src="'+attr(mediaUrl(soundtrack.url))+'" aria-label="Play post soundtrack"></audio></div>':"";
+  if(!visuals.length)return soundtrackMarkup;
   const curated=post.curated || post.source_kind==="curated";
-  const slides=items.map((item,i)=>{
+  const slides=visuals.map((item,i)=>{
     const fallback=mediaType(item)==="video"?videoFallbackPath(item.url):"";
     const fallbackAttr=fallback ? ' data-v9-fallback="'+attr(fallback)+'"' : "";
     const trimTailAttr=curated&&mediaType(item)==="video" ? ' data-v9-tail-trim="2"' : "";
+    const poster=mediaType(item)==="video"&&/\.(?:webp|png|jpe?g|gif)(?:[?#].*)?$/i.test(String(item.poster||""))?mediaUrl(item.poster):"/book-placeholder.svg";
     const media=mediaType(item)==="video"
-      ? '<video class="post-video" data-feed-video="1" src="'+attr(item.url)+'"'+fallbackAttr+trimTailAttr+' poster="'+attr(item.poster || "")+'" muted playsinline controls preload="metadata"></video>'
-      : '<img class="post-image" loading="lazy" src="'+attr(item.url)+'" alt="'+attr(item.alt || post.title || "Reading post")+'">';
+      ? '<video class="post-video" data-feed-video="1" src="'+attr(mediaUrl(item.url))+'"'+fallbackAttr+trimTailAttr+' poster="'+attr(poster)+'" autoplay playsinline controls preload="metadata"></video>'
+      : '<img class="post-image" loading="lazy" src="'+attr(mediaUrl(item.url))+'" alt="'+attr(item.alt || post.title || "Reading post")+'">';
     return '<div class="carousel-slide" data-slide-index="'+i+'">'+media+'</div>';
   }).join("");
-  const arrows=items.length>1?'<button class="slide-arrow prev" data-action="slide" data-id="'+esc(id)+'" data-dir="-1" aria-label="Previous image">‹</button><button class="slide-arrow next" data-action="slide" data-id="'+esc(id)+'" data-dir="1" aria-label="Next image">›</button>':"";
-  return '<div class="post-media '+(compact?"compact-media":"")+'" data-post-media="'+esc(id)+'"><div class="carousel-track" data-carousel-track="'+esc(id)+'">'+slides+'</div>'+arrows+'<div class="slide-counter" data-slide-counter="'+esc(id)+'">'+(index+1)+' / '+items.length+'</div><button class="media-expand" data-action="open-viewer" data-id="'+esc(id)+'" aria-label="Open full screen">⤢</button>'+(actions||"")+'</div>';
+  const arrows=visuals.length>1?'<button class="slide-arrow prev" data-action="slide" data-id="'+esc(id)+'" data-dir="-1" aria-label="Previous image">‹</button><button class="slide-arrow next" data-action="slide" data-id="'+esc(id)+'" data-dir="1" aria-label="Next image">›</button>':"";
+  return '<div class="post-media '+(compact?"compact-media":"")+'" data-post-media="'+esc(id)+'"><div class="carousel-track" data-carousel-track="'+esc(id)+'">'+slides+'</div>'+arrows+'<div class="slide-counter" data-slide-counter="'+esc(id)+'">'+(index+1)+' / '+visuals.length+'</div><button class="media-expand" data-action="open-viewer" data-id="'+esc(id)+'" aria-label="Open full screen">⤢</button>'+(actions||"")+'</div>'+soundtrackMarkup;
 }
 function postActionsMarkup(id,count,comments,liked,saved,rail){
   const mode=rail?"post-actions-rail":"post-actions-footer";
   const commentText=rail?comments:comments+" notes";
-  return '<footer class="post-actions '+mode+'" aria-label="Post actions"><button class="'+(liked?"is-active":"")+'" data-action="like" data-id="'+esc(id)+'" aria-label="Like this reading moment" title="Like"><span>'+(liked?"♥":"♡")+'</span><b>'+count+'</b></button><button data-action="comments" data-id="'+esc(id)+'" aria-label="Open margin notes" title="Comment"><span>▤</span><b>'+commentText+'</b></button><button data-action="share" data-id="'+esc(id)+'" aria-label="Share this reading moment" title="Share"><span>↗</span><b>'+(rail?"":"Share")+'</b></button><button class="'+(saved?"is-active":"")+'" data-action="bookmark" data-id="'+esc(id)+'" aria-label="'+(saved?"Remove from saved":"Save this reading moment")+'" title="Save"><span>'+(saved?"▣":"▱")+'</span><b>'+(rail?"":"Save")+'</b></button><button class="post-more" data-action="post-options" data-id="'+esc(id)+'" aria-label="More post options" title="More">···</button></footer>';
+  return '<footer class="post-actions '+mode+'" aria-label="Post actions"><button class="'+(liked?"is-active":"")+'" data-action="like" data-id="'+esc(id)+'" aria-label="Like this reading moment" title="Like"><span>'+(liked?"♥":"♡")+'</span><b>'+count+'</b></button><button data-action="comments" data-id="'+esc(id)+'" aria-label="Open margin notes" title="Comment"><span>▤</span><b>'+commentText+'</b></button><button data-action="share" data-id="'+esc(id)+'" aria-label="Share this reading moment" title="Share"><span>↗</span><b>'+(rail?"":"Share")+'</b></button><button class="'+(saved?"is-active":"")+'" data-action="bookmark" data-id="'+esc(id)+'" aria-label="'+(saved?"Remove from saved":"Save this reading moment")+'" title="Save"><span>'+(saved?"▣":"▱")+'</span><b>'+(rail?"":"Save")+'</b></button><button data-action="add-sticky-note" data-id="'+esc(id)+'" aria-label="Add a sticky note" title="Add a sticky note"><span>✎</span><b>'+(rail?"":"Note")+'</b></button><button class="post-more" data-action="post-options" data-id="'+esc(id)+'" aria-label="More post options" title="More">···</button></footer>';
 }
 function postCard(post,compact){
   const id=getPostId(post), items=Array.isArray(post.media_items)?post.media_items:[];
@@ -185,14 +205,14 @@ function postCard(post,compact){
   const hot=post.hot_take || "A passage can stay with you long after the page is closed.";
   const book=post.book_title ? '<button class="post-book" data-action="book-search" data-value="'+esc(post.book_title)+'"><span class="book-glyph">▤</span><span><small>FROM THE SHELF</small><b>'+esc(post.book_title)+'</b><em>'+esc(post.book_author || "Book details")+'</em></span><span class="book-open">↗</span></button>' : "";
   const tags=(post.tags||[]).slice(0,3).map(t=>'<span class="tag">#'+esc(t)+'</span>').join("");
-  const hasMedia=items.length>0;
+  const hasMedia=items.some(item=>mediaType(item)!=="audio");
   const hasVideo=items.some(item=>mediaType(item)==="video");
   const actions=postActionsMarkup(id,count,comments,liked,saved,hasMedia);
   const readingActions=post.book_title ? '<div class="post-reading-actions" aria-label="Reading actions"><button class="reading-shelf-button" data-action="add-post-book" data-id="'+esc(id)+'"><span aria-hidden="true">▤</span><b>Add to shelf</b></button><button class="reading-calendar-button" data-action="plan-reading" data-id="'+esc(id)+'"><span aria-hidden="true">◷</span><b>Add to calendar</b></button></div>' : "";
   const copy=hasVideo
     ? '<div class="post-copy video-post-copy"><div class="video-copy-main"><h3>'+esc(post.title || "A reading moment")+'</h3>'+(post.body?'<p>'+esc(post.body)+'</p>':"")+'</div>'+book+'<div class="hot-take"><span>CHAPTER HOT TAKE</span><p>'+esc(hot)+'</p></div></div>'
     : '<div class="post-copy">'+(post.body?'<p>'+esc(post.body)+'</p>':"")+book+'<div class="hot-take"><span>CHAPTER HOT TAKE</span><p>'+esc(hot)+'</p></div><div class="post-tags">'+tags+'</div></div>';
-  return '<article class="post-card '+(hasVideo?"post-video-card":"")+'" data-post-card="'+esc(id)+'"><header class="post-header"><span class="reader-avatar">'+esc(String(creator).slice(0,1).toUpperCase())+'</span><span class="creator-meta"><b>'+esc(creator)+'</b><small>'+esc(post.creator_handle || (isCurated ? "Chapter collection" : "@reader"))+' · '+timeAgo(post.created_at)+'</small></span>'+followButton+'<span class="post-category">'+esc(post.category || "Reading life")+'</span></header><button class="post-title-button" data-action="open-viewer" data-id="'+esc(id)+'"><h3>'+esc(post.title || "A reading moment")+'</h3></button>'+postMediaMarkup(post,compact,hasMedia?actions:"")+readingActions+copy+(hasMedia?"":actions)+'</article>';
+  return '<article class="post-card '+(hasVideo?"post-video-card":"")+'" data-post-card="'+esc(id)+'"><header class="post-header"><span class="reader-avatar">'+esc(String(creator).slice(0,1).toUpperCase())+'</span><span class="creator-meta"><b>'+esc(creator)+'</b><small>'+esc(post.creator_handle || (isCurated ? "Chapter collection" : "@reader"))+' · '+timeAgo(post.created_at)+'</small></span>'+followButton+'<span class="post-category">'+esc(post.category || "Reading life")+'</span></header><button class="post-title-button" data-action="open-viewer" data-id="'+esc(id)+'"><h3>'+esc(post.title || "A reading moment")+'</h3></button>'+postMediaMarkup(post,compact,hasMedia?actions:"")+readingActions+copy+(hasMedia?"":actions)+stickyNoteMarkup(post)+'</article>';
 }
 function feedBlock(limit,compact){
   const list=visiblePosts().slice(0,limit || 30);
@@ -234,10 +254,10 @@ function profilePage(){
   return '<section class="page-intro"><span class="eyebrow">YOUR READING IDENTITY</span><h1>A life in <em>chapters.</em></h1><p>Your profile holds your shelves, the books that shaped you and the reading notes you choose to share.</p></section><section class="profile-card"><div class="profile-avatar large">'+esc(displayName().slice(0,1).toUpperCase())+'</div><div><h2>'+esc(displayName())+'</h2><p>'+(user && user.email ? esc(user.email) : user && user.phone ? esc(user.phone) : "Browsing Chapter as a guest")+'</p><div class="profile-stats"><span><b>'+state.shelf.length+'</b><small>on shelf</small></span><span><b>'+state.shelf.filter(b=>b.status==="Read").length+'</b><small>read</small></span><span><b>'+state.posts.filter(p=>p.user_id===user?.id).length+'</b><small>posts</small></span></div></div><div class="profile-controls">'+(user?'<button class="secondary-button" data-action="sign-out">Sign out</button>':'<button class="primary-button" data-action="auth">Join Chapter</button>')+'<button class="secondary-button" data-action="theme-cycle">◐ Theme: '+esc(state.theme)+'</button></div></section><section class="preferences-card"><span class="eyebrow">YOUR READING PREFERENCES</span><h3>Make Chapter feel like yours.</h3><p>These choices guide discovery. They are optional, editable and never a diagnosis.</p>'+ritualMarkup()+'</section>';
 }
 function viewerMarkup(post){
-  const items=post && post.media_items || [];
+  const items=(post && post.media_items || []).filter(item=>mediaType(item)!=="audio");
   const index=post ? state.slideIndex[getPostId(post)] || 0 : 0;
   const item=items[index] || {};
-  const media=mediaType(item)==="video" ? '<video src="'+attr(item.url)+'" controls autoplay playsinline class="viewer-video"></video>' : '<img src="'+attr(item.url)+'" class="viewer-image" alt="'+attr(item.alt||post.title)+'">';
+  const media=mediaType(item)==="video" ? '<video src="'+attr(mediaUrl(item.url))+'" data-feed-video="1" controls autoplay playsinline class="viewer-video"></video>' : '<img src="'+attr(mediaUrl(item.url))+'" class="viewer-image" alt="'+attr(item.alt||post.title)+'">';
   return '<div class="viewer-backdrop" data-action="close-viewer"><div class="viewer-shell"><button class="viewer-close" data-action="close-viewer">×</button><div class="viewer-media-wrap">'+media+(items.length>1?'<button class="viewer-arrow left" data-action="slide" data-id="'+esc(getPostId(post))+'" data-dir="-1">‹</button><button class="viewer-arrow right" data-action="slide" data-id="'+esc(getPostId(post))+'" data-dir="1">›</button>':'')+'</div><aside class="viewer-caption"><span class="eyebrow">'+esc(post.category||"READING MOMENT")+'</span><h2>'+esc(post.title||"A reading moment")+'</h2><p>'+esc(post.hot_take||post.body||"")+'</p><small>'+esc(post.creator_label||"Chapter reader")+' · '+esc(post.book_title||"")+'</small><div class="viewer-actions"><button data-action="like" data-id="'+esc(getPostId(post))+'">♡ Like</button><button data-action="comments" data-id="'+esc(getPostId(post))+'">◌ Discuss</button><button data-action="share" data-id="'+esc(getPostId(post))+'">↗ Share</button><button data-action="bookmark" data-id="'+esc(getPostId(post))+'">▱ Save</button></div></aside></div></div>';
 }
 function authMarkup(message){
@@ -248,7 +268,7 @@ function categorySelect(value){
 }
 function composerMarkup(mode){
   state.postMode=mode || "post";
-  return '<div class="modal-heading"><div><span class="eyebrow">'+(state.postMode==="story"?"24-HOUR READER STORY":"CHAPTER COMMUNITY")+'</span><h2>'+(state.postMode==="story"?"Share a story":"Share a reading moment")+'</h2><p>Text, a photograph, a video, a passage or a book worth talking about.</p></div><button class="close-button" data-action="close-modal">×</button></div><form id="post-form" class="stack-form"><div class="v9-composer-tools"><button type="button" class="v9-tool-button" data-v9-action="photo"><span>▧</span><b>Photo</b><small>Tap to capture</small></button><button type="button" class="v9-tool-button v9-record-tool" data-v9-action="camera"><span>●</span><b>Hold for video</b><small>Press and hold</small></button><button type="button" class="v9-tool-button" data-v9-action="handwriting"><span>✎</span><b>Handwriting</b><small>Scan and transcribe</small></button><button type="button" class="v9-tool-button" data-v9-action="gallery"><span>▤</span><b>Gallery</b><small>Choose media</small></button></div><input id="video-capture" type="file" accept="video/*" capture="environment" hidden><input id="handwriting-media" type="file" accept="image/*" hidden><label>Title<input name="title" maxlength="140" placeholder="Give this moment a title"></label><label>Your words<textarea name="body" maxlength="3000" rows="4" placeholder="What stayed with you? What would you tell another reader?"></textarea></label><label>Book (optional)<input name="book_title" placeholder="Title of the book"><input name="book_author" placeholder="Author"></label><label>Chapter category'+categorySelect("Personal growth")+'</label><label>Chapter hot take<textarea name="hot_take" rows="2" maxlength="500" placeholder="What is your take?"></textarea></label><div class="upload-options"><label class="upload-picker"><span class="upload-symbol">◉</span><span><b>Take a photo or video</b><small>Open the camera on a supported device.</small></span><input id="camera-media" type="file" accept="image/*,video/*" capture="environment"></label><label class="upload-picker"><span class="upload-symbol">▧</span><span><b>Choose from gallery</b><small>Select photos or videos. Multiple photos become one swipeable post.</small></span><input id="post-media" name="media" type="file" accept="image/*,video/*" multiple></label></div><div id="media-preview" class="media-preview"></div><div class="form-row"><label>Season<select name="season">'+SEASONS.filter(x=>x!=="Any").map(x=>'<option '+(state.season===x?"selected":"")+'>'+x+'</option>').join("")+'</select></label><label>Mood<select name="mood">'+MOODS.map(x=>'<option '+(state.mood===x?"selected":"")+'>'+x+'</option>').join("")+'</select></label></div><label class="check-line"><input type="checkbox" name="adult_only"> This is mature content (18+). It will be hidden unless a reader opts in.</label><button class="primary-button full-width" type="submit">'+(state.postMode==="story"?"Publish story":"Publish to Chapter")+'</button><p class="form-hint" id="post-error"></p></form>';
+  return '<div class="modal-heading"><div><span class="eyebrow">'+(state.postMode==="story"?"24-HOUR READER STORY":"CHAPTER COMMUNITY")+'</span><h2>'+(state.postMode==="story"?"Share a story":"Share a reading moment")+'</h2><p>Text, a photograph, a video, a passage or a book worth talking about.</p></div><button class="close-button" data-action="close-modal">×</button></div><form id="post-form" class="stack-form"><div class="v9-composer-tools"><button type="button" class="v9-tool-button" data-v9-action="photo"><span>▧</span><b>Photo</b><small>Tap to capture</small></button><button type="button" class="v9-tool-button v9-record-tool" data-v9-action="camera"><span>●</span><b>Hold for video</b><small>Press and hold</small></button><button type="button" class="v9-tool-button" data-v9-action="handwriting"><span>✎</span><b>Handwriting</b><small>Scan and transcribe</small></button><button type="button" class="v9-tool-button" data-v9-action="gallery"><span>▤</span><b>Gallery</b><small>Choose media</small></button></div><input id="video-capture" type="file" accept="video/*" capture="environment" hidden><input id="handwriting-media" type="file" accept="image/*" hidden><label>Title<input name="title" maxlength="140" placeholder="Give this moment a title"></label><label>Your words<textarea name="body" maxlength="3000" rows="4" placeholder="What stayed with you? What would you tell another reader?"></textarea></label><label>Book (optional)<input name="book_title" placeholder="Title of the book"><input name="book_author" placeholder="Author"></label><label>Chapter category'+categorySelect("Personal growth")+'</label><label>Chapter hot take<textarea name="hot_take" rows="2" maxlength="500" placeholder="What is your take?"></textarea></label><div class="upload-options"><label class="upload-picker"><span class="upload-symbol">◉</span><span><b>Take a photo or video</b><small>Open the camera on a supported device.</small></span><input id="camera-media" type="file" accept="image/*,video/*" capture="environment"></label><label class="upload-picker"><span class="upload-symbol">▧</span><span><b>Choose from gallery</b><small>Select photos or videos. Multiple photos become one swipeable post.</small></span><input id="post-media" name="media" type="file" accept="image/*,video/*" multiple></label></div><label class="upload-picker music-upload-picker"><span class="upload-symbol">♫</span><span><b>Add a soundtrack (optional)</b><small>Choose an audio file to play with this post.</small></span><input id="post-music" name="music" type="file" accept="audio/*"></label><div id="media-preview" class="media-preview"></div><div class="form-row"><label>Season<select name="season">'+SEASONS.filter(x=>x!=="Any").map(x=>'<option '+(state.season===x?"selected":"")+'>'+x+'</option>').join("")+'</select></label><label>Mood<select name="mood">'+MOODS.map(x=>'<option '+(state.mood===x?"selected":"")+'>'+x+'</option>').join("")+'</select></label></div><label class="check-line"><input type="checkbox" name="adult_only"> This is mature content (18+). It will be hidden unless a reader opts in.</label><button class="primary-button full-width" type="submit">'+(state.postMode==="story"?"Publish story":"Publish to Chapter")+'</button><p class="form-hint" id="post-error"></p></form>';
 }
 function commentsMarkup(post){
   return '<div class="modal-heading"><div><span class="eyebrow">THE READING ROOM</span><h2>Leave a margin note.</h2><p>'+esc(post.title||post.book_title||"A Chapter post")+'</p></div><button class="close-button" data-action="close-modal">×</button></div><div id="comments-list" class="comments-list"><div class="loading-line">Loading conversation…</div></div><form id="comment-form" class="comment-form"><input name="body" maxlength="1000" required placeholder="Write a quote, thought or sticky note…"><button class="primary-button" type="submit">Send</button></form>';
@@ -447,7 +467,8 @@ async function publishPost(form){
       uploads.push({type:result.type,url:result.url,name:result.name,alt:fd.get("title") || file.name});
     }
     const title=String(fd.get("title")||"").trim() || (fd.get("book_title") ? "A thought about "+fd.get("book_title") : "A reading moment");
-    const mediaKind=uploads.some(x=>x.type==="video")?"video":uploads.length>1?"carousel":uploads.length?"photo":"reading-note";
+    const visualUploads=uploads.filter(x=>x.type!=="audio");
+    const mediaKind=visualUploads.some(x=>x.type==="video")?"video":visualUploads.length>1?"carousel":visualUploads.length?"photo":"reading-note";
     const user=getUser(), profile=state.profile || {};
     const post=await insertRow("posts",{
       user_id:user.id,body:body || "Shared a moment from my reading life.",post_type:mediaKind,visibility:"public",
@@ -500,7 +521,8 @@ function previewFiles(files){
   const root=$("#media-preview"); if(!root)return;
   root.innerHTML=files.map((file,i)=>{
     const url=URL.createObjectURL(file);
-    return '<div class="preview-item">'+(file.type.startsWith("video/")?'<video src="'+url+'" muted playsinline></video>':'<img src="'+url+'" alt="">')+'<button type="button" data-action="remove-file" data-index="'+i+'">×</button></div>';
+    const preview=file.type.startsWith("video/")?'<video src="'+url+'" muted playsinline></video>':file.type.startsWith("audio/")?'<div class="audio-preview"><span>♫</span><b>'+esc(file.name)+'</b><small>Post soundtrack</small></div>':'<img src="'+url+'" alt="">';
+    return '<div class="preview-item">'+preview+'<button type="button" data-action="remove-file" data-index="'+i+'">×</button></div>';
   }).join("");
 }
 async function createClub(form){
@@ -564,8 +586,59 @@ function storyViewerMarkup(story){
   const slides=(story.reader_story_slides || []).slice().sort((a,b)=>Number(a.slide_order||0)-Number(b.slide_order||0));
   const index=Math.min(state.storyIndex || 0,Math.max(0,slides.length-1));
   const slide=slides[index] || {};
-  const media=slide.media_type==="video"?'<video src="'+attr(slide.media_url)+'" controls autoplay playsinline class="viewer-video"></video>':'<img src="'+attr(slide.media_url)+'" class="viewer-image" alt="">';
+  const media=slide.media_type==="video"?'<video src="'+attr(mediaUrl(slide.media_url))+'" data-feed-video="1" controls autoplay playsinline class="viewer-video"></video>':'<img src="'+attr(slide.media_url)+'" class="viewer-image" alt="">';
   return '<div class="story-viewer"><div class="story-progress-list">'+slides.map((x,i)=>'<i class="'+(i<index?"done":i===index?"current":"")+'"></i>').join("")+'</div><button class="viewer-close" data-action="close-story">×</button><div class="story-view-media">'+media+'<button class="story-hit left" data-action="story-slide" data-dir="-1" aria-label="Previous story slide"></button><button class="story-hit right" data-action="story-slide" data-dir="1" aria-label="Next story slide"></button></div><div class="story-view-copy"><b>'+esc(story.display_name||"Reader")+'</b><p>'+esc(slide.caption||story.caption||"")+'</p><small>'+timeAgo(story.created_at)+' · Expires after 24 hours</small></div></div>';
+}
+function featuredStoryMarkup(index){
+  const story=FEATURED_STORIES[index]||FEATURED_STORIES[0];
+  const media=story.kind==="video"
+    ? '<video src="'+attr(mediaUrl(story.src))+'" poster="'+attr(mediaUrl(story.cover))+'" controls autoplay playsinline preload="auto" data-feed-video="1" data-v9-tail-trim="2" class="viewer-video featured-story-video" aria-label="'+attr(story.title)+'"></video>'
+    : '<img src="'+attr(mediaUrl(story.src))+'" class="viewer-image" alt="'+attr(story.title)+'">';
+  return '<div class="featured-story-viewer"><div class="story-progress-list">'+FEATURED_STORIES.map((x,i)=>'<i class="'+(i===index?"current":"")+'"></i>').join("")+'</div><button class="viewer-close" data-action="close-modal" aria-label="Close story">×</button><div class="story-view-media">'+media+'<button class="story-hit left" data-action="featured-story-step" data-dir="-1" aria-label="Previous story"></button><button class="story-hit right" data-action="featured-story-step" data-dir="1" aria-label="Next story"></button></div><div class="story-view-copy"><small>'+esc(story.creator)+' · '+(story.kind==="video"?"VIDEO":"PASSAGE")+'</small><h2>'+esc(story.title)+'</h2><p>'+esc(story.caption)+'</p></div></div>';
+}
+function stickyNoteMarkup(post){
+  const note=state.stickyNotes[getPostId(post)];if(!note)return "";
+  const x=Math.max(0,Math.min(55,Number(note.x)||0)),y=Math.max(0,Math.min(88,Number(note.y)||0));
+  return '<aside class="chapter-sticky-note" data-sticky-note data-id="'+esc(getPostId(post))+'" style="left:'+x+'%;top:'+y+'%"><div class="sticky-note-tools"><span class="sticky-note-grip" data-sticky-drag title="Drag note anywhere on the card">⠿</span><button data-action="edit-sticky-note" data-id="'+esc(getPostId(post))+'" aria-label="Edit sticky note" title="Edit">✎</button><button data-action="download-sticky-note" data-id="'+esc(getPostId(post))+'" aria-label="Download sticky note" title="Download note">↓</button><button data-action="remove-sticky-note" data-id="'+esc(getPostId(post))+'" aria-label="Remove sticky note" title="Remove">×</button></div><p>'+esc(note.text)+'</p></aside>';
+}
+function stickyNoteFormMarkup(post,note){
+  return '<div class="modal-heading"><div><span class="eyebrow">A NOTE TO KEEP CLOSE</span><h2>Leave yourself a sticky note.</h2><p>'+esc(post.title||"This reading moment")+'</p></div><button class="close-button" data-action="close-modal">×</button></div><form id="sticky-note-form" data-post-id="'+esc(getPostId(post))+'" class="stack-form"><label>Your note<textarea name="body" maxlength="280" rows="5" placeholder="What do you want to remember?">'+esc(note&&note.text||"")+'</textarea></label><p class="form-hint">After saving, drag the note to any spot on the card. Download it as an image anytime.</p><button type="submit" class="primary-button full-width">Stick it on the card</button><p class="form-hint" id="sticky-note-error"></p></form>';
+}
+let stickyDrag=null;
+function beginStickyDrag(e){
+  const grip=e.target.closest("[data-sticky-drag]");if(!grip)return;
+  const note=grip.closest("[data-sticky-note]"),card=note&&note.closest("[data-post-card]");if(!note||!card)return;
+  e.preventDefault();const nr=note.getBoundingClientRect();
+  stickyDrag={note,card,offsetX:e.clientX-nr.left,offsetY:e.clientY-nr.top};
+  if(grip.setPointerCapture)try{grip.setPointerCapture(e.pointerId)}catch{}
+}
+function moveStickyDrag(e){
+  if(!stickyDrag)return;const {note,card,offsetX,offsetY}=stickyDrag,cr=card.getBoundingClientRect();
+  const width=Math.max(1,cr.width),height=Math.max(1,cr.height),maxLeft=Math.max(0,width-note.offsetWidth),maxTop=Math.max(0,height-note.offsetHeight);
+  const left=Math.max(0,Math.min(maxLeft,e.clientX-cr.left-offsetX)),top=Math.max(0,Math.min(maxTop,e.clientY-cr.top-offsetY));
+  note.style.left=(left/width*100)+"%";note.style.top=(top/height*100)+"%";
+}
+function endStickyDrag(){
+  if(!stickyDrag)return;const {note}=stickyDrag,id=note.dataset.id;
+  state.stickyNotes[id]={...(state.stickyNotes[id]||{}),x:Number.parseFloat(note.style.left)||0,y:Number.parseFloat(note.style.top)||0};
+  localStorage.setItem("chapter-sticky-notes",JSON.stringify(state.stickyNotes));stickyDrag=null;
+}
+async function downloadStickyNote(id){
+  const note=state.stickyNotes[id];if(!note)return;
+  if(document.fonts)try{await document.fonts.load('48px "Caveat"')}catch{}
+  const canvas=document.createElement("canvas");canvas.width=1200;canvas.height=900;
+  const ctx=canvas.getContext("2d");if(!ctx)throw new Error("Canvas is unavailable.");
+  ctx.fillStyle="#ead59b";ctx.fillRect(0,0,1200,900);ctx.fillStyle="rgba(53,42,24,.12)";ctx.fillRect(56,56,1088,790);
+  ctx.fillStyle="#fff3c9";ctx.fillRect(38,38,1088,790);ctx.fillStyle="#c98062";ctx.fillRect(38,38,1088,9);
+  ctx.fillStyle="#8b7659";ctx.font='700 22px "DM Sans",sans-serif';ctx.fillText("A NOTE TO KEEP CLOSE",88,112);
+  ctx.strokeStyle="rgba(110,145,149,.24)";ctx.lineWidth=2;for(let y=176;y<770;y+=58){ctx.beginPath();ctx.moveTo(84,y);ctx.lineTo(1080,y);ctx.stroke();}
+  ctx.fillStyle="#263e42";ctx.font='48px "Caveat","Segoe Print","Comic Sans MS",cursive';
+  const words=String(note.text||"").split(/\s+/),lines=[];let line="";
+  for(const word of words){const candidate=line?line+" "+word:word;if(ctx.measureText(candidate).width>970&&line){lines.push(line);line=word;}else line=candidate;}if(line)lines.push(line);
+  lines.slice(0,10).forEach((text,i)=>ctx.fillText(text,90,220+i*58));
+  ctx.fillStyle="#947b5c";ctx.font='600 17px "DM Sans",sans-serif';ctx.fillText("CHAPTER · YOUR READING ROOM",88,790);
+  const blob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error("Could not create note image.")),"image/png"));
+  const url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="chapter-sticky-note.png";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function openStoryViewer(id){
   const story=state.readerStories.find(x=>String(x.id)===String(id)); if(!story)return;
@@ -581,13 +654,13 @@ function changeStorySlide(dir){
   openModal(storyViewerMarkup(story),true);
 }
 function switchViewerSlide(id,dir){
-  const track=state.viewer && String(state.viewer)===String(id) ? null : $("[data-carousel-track]").find(el=>el.dataset.carouselTrack===String(id));
+  const track=state.viewer && String(state.viewer)===String(id) ? null : $$("[data-carousel-track]").find(el=>el.dataset.carouselTrack===String(id));
   if(track){
     track.scrollBy({left:track.clientWidth*Number(dir),behavior:"smooth"});
     return;
   }
   const p=state.posts.find(x=>getPostId(x)===String(id)); if(!p)return;
-  const n=(p.media_items||[]).length; if(!n)return;
+  const n=(p.media_items||[]).filter(item=>mediaType(item)!=="audio").length; if(!n)return;
   state.slideIndex[id]=((state.slideIndex[id]||0)+Number(dir)+n)%n;
   render();
 }
@@ -619,7 +692,14 @@ async function handleClick(e){
   if(action==="auth-toggle"){state.authTab=state.authTab==="signup"?"signin":"signup";return openModal(authMarkup(),false)}
   if(action==="google-auth"){signInGoogle();return}
   if(action==="theme-cycle"){state.theme=state.theme==="system"?"dark":state.theme==="dark"?"light":"system";setTheme();render();return}
-  if(action==="open-reading-mood"){openModal(readingMoodMarkup(),false);return}
+  if(action==="open-reading-mood"){openModal(readingMoodMarkup(),true);return}
+  if(action==="accept-cookies"){state.cookiesAccepted=true;localStorage.setItem("chapter-cookie-choice","accepted");render();return}
+  if(action==="set-reading-ritual"){const kind=button.dataset.kind;if(kind==="music")state.music=value;else if(kind==="mood")state.mood=value;else if(kind==="weather")state.weather=value;else if(kind==="low-mood"){state.mood="Low energy";state.music="Silence";state.weather="Any";}persistPrefs();closeModal();render();showToast(kind==="low-mood"?"A gentle, low-energy reading feed is ready.":"Your reading feed is tuned for "+String(value).toLowerCase()+".");return}
+  if(action==="open-featured-story"){state.featuredStoryIndex=Number(button.dataset.index)||0;openModal(featuredStoryMarkup(state.featuredStoryIndex),true);v9AfterRender({page:state.page});return}
+  if(action==="featured-story-step"){state.featuredStoryIndex=(state.featuredStoryIndex+Number(button.dataset.dir)+FEATURED_STORIES.length)%FEATURED_STORIES.length;openModal(featuredStoryMarkup(state.featuredStoryIndex),true);v9AfterRender({page:state.page});return}
+  if(action==="add-sticky-note"||action==="edit-sticky-note"){const post=state.posts.find(item=>getPostId(item)===String(id));if(post)openModal(stickyNoteFormMarkup(post,state.stickyNotes[id]),false);return}
+  if(action==="remove-sticky-note"){delete state.stickyNotes[id];localStorage.setItem("chapter-sticky-notes",JSON.stringify(state.stickyNotes));render();showToast("Sticky note removed.");return}
+  if(action==="download-sticky-note"){downloadStickyNote(id).catch(()=>showToast("Could not download the sticky note."));return}
   if(action==="set-reading-mood"){state.mood=value;persistPrefs();closeModal();render();showToast("Reading for "+value.toLowerCase()+" stories.");return}
   if(action==="add-post-book"){
     const post=state.posts.find(item=>getPostId(item)===String(id));
@@ -700,6 +780,7 @@ async function handleSubmit(e){
     return;
   }
   if(form.id==="post-form"){e.preventDefault();if(state.postMode==="story")await publishStory(form);else await publishPost(form);return;}
+  if(form.id==="sticky-note-form"){e.preventDefault();const id=form.dataset.postId,body=String(new FormData(form).get("body")||"").trim();if(!body){$("#sticky-note-error").textContent="Write a little note first.";return;}state.stickyNotes[id]={text:body,x:state.stickyNotes[id]?.x??42,y:state.stickyNotes[id]?.y??44};localStorage.setItem("chapter-sticky-notes",JSON.stringify(state.stickyNotes));closeModal();render();showToast("Sticky note placed. Drag it anywhere on the card.");return;}
   if(form.id==="reading-plan-form"){e.preventDefault();downloadReadingPlan(form);return;}
   if(form.id==="comment-form"){
     e.preventDefault(); if(!requireAuth("Commenting"))return;
@@ -723,6 +804,7 @@ function handleChange(e){
     const key=target.dataset.pref;state[key]=target.value;persistPrefs();return;
   }
   if(target.name==="adult_only" && target.checked && !state.adultOn){target.checked=false;showToast("Turn on the 18+ shelf before publishing mature posts.");return;}
+  if(target.id==="post-music"){const picked=Array.from(target.files||[]).slice(0,1);state.pendingFiles=state.pendingFiles.filter(file=>!file.type.startsWith("audio/")).concat(picked);previewFiles(state.pendingFiles);return;}
   if(target.id==="post-media" || target.id==="camera-media" || target.id==="video-capture" || target.id==="handwriting-media"){
     const combined=state.pendingFiles.filter((f)=>!f.__newInput);
     const picked=Array.from(target.files||[]);
@@ -740,9 +822,9 @@ function handleCarouselScroll(e){
   const index=Math.round(track.scrollLeft/Math.max(1,track.clientWidth));
   const id=track.dataset.carouselTrack;
   state.slideIndex[id]=index;
-  const counter=$("[data-slide-counter]").find(el=>el.dataset.slideCounter===id);
+  const counter=$$("[data-slide-counter]").find(el=>el.dataset.slideCounter===id);
   const post=state.posts.find(p=>getPostId(p)===id);
-  if(counter && post) counter.textContent=(index+1)+" / "+post.media_items.length;
+  if(counter && post) counter.textContent=(index+1)+" / "+post.media_items.filter(item=>mediaType(item)!=="audio").length;
 }
 function setupEvents(){
   document.addEventListener("click",e=>{Promise.resolve(handleClick(e)).catch(err=>showToast(err.message || "That action could not be completed."));});
@@ -752,6 +834,10 @@ function setupEvents(){
   document.addEventListener("keydown",e=>{if(e.key==="Enter" && e.target.id==="global-search"){e.preventDefault();state.searchQuery=e.target.value;go("discover");searchCatalogue(state.searchQuery);}});
   
   document.addEventListener("scroll",handleCarouselScroll,true);
+  document.addEventListener("pointerdown",beginStickyDrag);
+  document.addEventListener("pointermove",moveStickyDrag);
+  document.addEventListener("pointerup",endStickyDrag);
+  document.addEventListener("pointercancel",endStickyDrag);
   window.addEventListener("hashchange",()=>{const match=location.hash.match(/^#post-(.+)$/);if(match){state.viewer=decodeURIComponent(match[1]);const post=state.posts.find(p=>getPostId(p)===state.viewer);if(post)openModal(viewerMarkup(post),true);}});
 }
 async function boot(){

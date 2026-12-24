@@ -10,8 +10,9 @@ const mixes=[
 {name:"Classical pages",tag:"CLASSICAL · CALM",icon:"𝄞",query:"classical music for reading"}];
 export function v9HomePage({posts=[],postCard=()=>"",feedMode="For you",mood="Reflective"}={}){
  const readingMood=MOODS.includes(mood)?mood:"Reflective";
+ const soundOn=localStorage.getItem("chapter-global-video-muted")!=="1";
  const tabs='<nav class="v9-feed-tabs" aria-label="Reading feed"><button class="'+(feedMode==="For you"?"selected":"")+'" data-action="feed-mode" data-value="For you" aria-pressed="'+(feedMode==="For you")+'">For you</button><button class="'+(feedMode==="Following"?"selected":"")+'" data-action="feed-mode" data-value="Following" aria-pressed="'+(feedMode==="Following")+'">Following</button></nav>';
- return '<section class="v9-home"><section class="v9-feature v9-opening-reel" aria-label="Chapter reading film"><video class="v9-feature-video" data-v9-hero-video data-v9-tail-trim="2" src="/assets/2d19c850bdc01589394d898bec223caa.mp4" data-v9-fallback="/assets/31a2de7057aa275fb0925c6f18e64083.mp4" poster="/4d9a78f253b4775f6926d0e047748ff3.webp" autoplay muted loop playsinline preload="auto" aria-label="A quiet reading film"></video><div class="v9-feature-shade"></div><div class="v9-opening-tools"><button class="v9-mood-trigger" type="button" data-action="open-reading-mood" aria-haspopup="dialog"><span class="v9-mood-spark">✦</span><span><small>READING FOR</small><b>'+esc(readingMood)+'</b></span><i aria-hidden="true">⌄</i></button><button class="v9-sound-toggle" type="button" data-v9-action="toggle-hero-sound" aria-label="Toggle reading film sound">♫ <span>Sound off</span></button></div><div class="v9-reel-progress"><i></i></div></section><section class="v9-home-feed"><div class="v9-home-tools"><div class="v9-feed-context"><small>YOUR READING MOOD</small><strong>'+esc(readingMood)+'</strong></div><div class="v9-feed-controls">'+tabs+'<button type="button" class="v9-text-action" data-action="navigate" data-page="trending">Trending <span aria-hidden="true">↗</span></button></div></div><div class="v9-post-feed">'+(posts.length?posts.slice(0,20).map(p=>postCard(p,true)).join(""):'<div class="empty-state"><h3>Your reading room is waiting.</h3><p>Share the first book that stayed with you.</p><button class="primary-button" data-action="compose">Write a post</button></div>')+'</div><section class="v9-community-invite"><span class="v9-kicker">READ TOGETHER</span><h2>Find your reading people.</h2><p>Join a book club, leave a margin note, or start a conversation that lasts longer than a scroll.</p><button type="button" data-action="navigate" data-page="clubs" class="v9-primary-cream">Explore communities ↗</button></section></section></section>';
+ return '<section class="v9-home"><section class="v9-feature v9-opening-reel" aria-label="Chapter reading film"><video class="v9-feature-video" data-v9-hero-video data-v9-tail-trim="2" src="/assets/2d19c850bdc01589394d898bec223caa.mp4" data-v9-fallback="/assets/31a2de7057aa275fb0925c6f18e64083.mp4" poster="/public/4d9a78f253b4775f6926d0e047748ff3.webp" autoplay loop playsinline preload="auto" aria-label="A quiet reading film"></video><div class="v9-feature-shade"></div><div class="v9-opening-tools"><button class="v9-mood-trigger" type="button" data-action="open-reading-mood" aria-haspopup="dialog"><span class="v9-mood-spark">✦</span><span><small>READING FOR</small><b>'+esc(readingMood)+'</b></span><i aria-hidden="true">⌄</i></button><button class="v9-sound-toggle" type="button" data-v9-action="toggle-hero-sound" aria-label="Toggle reading film sound">♫ <span>'+(soundOn?"Sound on":"Sound off")+'</span></button></div><div class="v9-reel-progress"><i></i></div></section><section class="v9-home-feed"><div class="v9-home-tools"><div class="v9-feed-context"><small>YOUR READING MOOD</small><strong>'+esc(readingMood)+'</strong></div><div class="v9-feed-controls">'+tabs+'<button type="button" class="v9-text-action" data-action="navigate" data-page="trending">Trending <span aria-hidden="true">↗</span></button></div></div><div class="v9-post-feed">'+(posts.length?posts.slice(0,20).map(p=>postCard(p,true)).join(""):'<div class="empty-state"><h3>Your reading room is waiting.</h3><p>Share the first book that stayed with you.</p><button class="primary-button" data-action="compose">Write a post</button></div>')+'</div><section class="v9-community-invite"><span class="v9-kicker">READ TOGETHER</span><h2>Find your reading people.</h2><p>Join a book club, leave a margin note, or start a conversation that lasts longer than a scroll.</p><button type="button" data-action="navigate" data-page="clubs" class="v9-primary-cream">Explore communities ↗</button></section></section></section>';
 }
 export function v9TrendingPage({posts=[],postCard=()=>""}={}){
  const rank=p=>Number(p.like_count||p.post_likes?.[0]?.count||0)*2+Number(p.comment_count||p.post_comments?.[0]?.count||0)*3;
@@ -36,7 +37,7 @@ async function enableNotifications(){
  if(permission==="granted"){localStorage.setItem("chapter-v9-notifications","enabled");try{new Notification("Chapter is ready",{body:"Your reading room is waiting whenever you are."});}catch{}}
 }
 let feedVideoObserver=null;
-let chapterSoundEnabled=false;
+let chapterSoundEnabled=localStorage.getItem("chapter-global-video-muted")!=="1";
 function showVideoStatus(video,message){
  let status=video.parentElement.querySelector(".v9-video-status");
  if(!status){status=document.createElement("button");status.type="button";status.className="v9-video-status";status.dataset.v9Action="retry-video";video.parentElement.appendChild(status);}
@@ -48,13 +49,24 @@ function tryPlay(video){
  const p=video.play();
  if(p&&p.then)p.then(()=>{hideVideoStatus(video);}).catch(()=>{showVideoStatus(video,chapterSoundEnabled?"Tap to play video":"Tap to start your reading film");});
 }
+function videoMuteKey(video){
+ let path=video.getAttribute("src")||video.currentSrc||"";
+ try{path=new URL(path,location.href).pathname;}catch{}
+ return "chapter-video-muted:"+path;
+}
+function setVideoMuted(video,muted,save=true){
+ video.dataset.v9SettingMute="1";video.muted=muted;delete video.dataset.v9SettingMute;
+ if(save)localStorage.setItem(videoMuteKey(video),muted?"1":"0");
+}
 function prepareVideo(video,isHero=false){
  if(video.dataset.v9Prepared)return;
  video.dataset.v9Prepared="1";video.loop=true;video.playsInline=true;video.setAttribute("playsinline","");
- video.preload=isHero?"auto":"metadata";video.muted=!chapterSoundEnabled;
- video.defaultPlaybackRate=isHero ? 1 : 1;video.playbackRate=isHero ? 1 : 1;
+ video.preload=isHero?"auto":"metadata";
+ video.muted=!chapterSoundEnabled||localStorage.getItem(videoMuteKey(video))==="1";
+ video.defaultPlaybackRate=1;video.playbackRate=1;
  const trimTail=Number(video.dataset.v9TailTrim||0);
  if(trimTail>0)video.addEventListener("timeupdate",()=>{const stopAt=video.duration-trimTail;if(Number.isFinite(stopAt)&&stopAt>2&&video.currentTime>=stopAt)video.currentTime=0;});
+ video.addEventListener("volumechange",()=>{if(!video.dataset.v9SettingMute)localStorage.setItem(videoMuteKey(video),video.muted?"1":"0");});
  video.addEventListener("error",()=>{
   const fallback=video.dataset.v9Fallback;
   if(fallback&&!video.dataset.v9FallbackUsed){video.dataset.v9FallbackUsed="1";video.src=fallback;video.load();video.addEventListener("canplay",()=>tryPlay(video),{once:true});}
@@ -63,16 +75,15 @@ function prepareVideo(video,isHero=false){
  video.addEventListener("stalled",()=>{if(video.readyState<2)showVideoStatus(video,"Still loading · Tap to retry");});
  video.addEventListener("playing",()=>hideVideoStatus(video));
 }
-function enableChapterSound(){
- chapterSoundEnabled=true;
- document.querySelectorAll(".v9-feature-video").forEach(video=>{
-  video.muted=false;video.volume=1;
-  if(video.dataset.v9HeroVideo!==undefined){video.playbackRate=1;video.defaultPlaybackRate=1;}
-  if(video.getBoundingClientRect().height>0)tryPlay(video);
+function setChapterSound(enabled){
+ chapterSoundEnabled=Boolean(enabled);localStorage.setItem("chapter-global-video-muted",enabled?"0":"1");
+ document.querySelectorAll(".v9-feature-video,[data-feed-video]").forEach(video=>{
+  setVideoMuted(video,!enabled,true);if(enabled){video.volume=1;const rect=video.getBoundingClientRect();if(rect.bottom>0&&rect.top<window.innerHeight)tryPlay(video);}
  });
- const b=document.querySelector(".v9-sound-toggle span");if(b)b.textContent="Sound on";
- document.querySelectorAll(".v9-ambient-sound").forEach(b=>b.textContent="♫ Sound on");
+ document.querySelectorAll(".v9-sound-toggle span").forEach(label=>label.textContent=enabled?"Sound on":"Sound off");
+ document.querySelectorAll(".v9-ambient-sound").forEach(button=>button.textContent=enabled?"♫ Sound on":"♫ Sound off");
 }
+function enableChapterSound(){setChapterSound(true);}
 function initFeedVideos(){
  const videos=[...document.querySelectorAll("[data-feed-video]")];
  const hero=document.querySelector("[data-v9-hero-video]");
@@ -141,7 +152,7 @@ document.addEventListener("click",e=>{
  if(action==="open-sound"){e.preventDefault();e.stopImmediatePropagation();localStorage.setItem("chapter-v9-music-prompt","seen");const p=document.getElementById("v9-music-prompt");if(p)p.remove();const nav=document.querySelector('[data-action="navigate"][data-page="sound"]');if(nav)nav.click();return;}
  if(action==="retry-video"){e.preventDefault();e.stopImmediatePropagation();retryChapterVideo(b);return;}
  if(action==="dismiss-music"){e.preventDefault();e.stopImmediatePropagation();localStorage.setItem("chapter-v9-music-prompt","seen");const p=document.getElementById("v9-music-prompt");if(p)p.remove();return;}
- if(action==="toggle-hero-sound"||action==="toggle-feed-sound"){e.preventDefault();e.stopImmediatePropagation();if(!chapterSoundEnabled){enableChapterSound();}else{const v=action==="toggle-hero-sound"?document.querySelector("[data-v9-hero-video]"):b.closest("[data-v9-ambient-reel]")?.querySelector("video");if(v){v.muted=!v.muted;if(v.muted)chapterSoundEnabled=false;else tryPlay(v);const label=b.querySelector("span");if(label)label.textContent=v.muted?"Tap for sound":"Sound on";}}return;}
+ if(action==="toggle-hero-sound"||action==="toggle-feed-sound"){e.preventDefault();e.stopImmediatePropagation();setChapterSound(!chapterSoundEnabled);return;}
  if(action==="notifications"){e.preventDefault();e.stopImmediatePropagation();openNotifications();return;}
  if(action==="close-notifications"){e.preventDefault();e.stopImmediatePropagation();const p=document.getElementById("v9-notification-panel");if(p)p.remove();return;}
  if(action==="enable-notifications"){e.preventDefault();e.stopImmediatePropagation();enableNotifications().catch(()=>{});return;}

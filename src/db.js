@@ -65,7 +65,7 @@ export async function uploadMedia(file){
   const text = await response.text();
   let data = null; try { data = text ? JSON.parse(text) : null; } catch {}
   if(!response.ok) throw new Error(data && (data.message || data.error) || "Media upload failed.");
-  return {url:API+"/storage/v1/object/public/chapter-media/"+path,path,type:file.type && file.type.startsWith("video/") ? "video" : "image",name:file.name};
+  return {url:API+"/storage/v1/object/public/chapter-media/"+path,path,type:file.type && file.type.startsWith("video/") ? "video" : file.type && file.type.startsWith("audio/") ? "audio" : "image",name:file.name};
 }
 export async function signInEmail(email,password){
   const response = await fetch(API+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({email,password})});
