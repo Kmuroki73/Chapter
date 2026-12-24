@@ -170,6 +170,14 @@ function postActionsMarkup(id,count,comments,liked,saved,rail){
   const commentText=rail?comments:comments+" notes";
   return '<footer class="post-actions '+mode+'" aria-label="Post actions"><button class="'+(liked?"is-active":"")+'" data-action="like" data-id="'+esc(id)+'" aria-label="Like this reading moment" title="Like"><span>'+(liked?"♥":"♡")+'</span><b>'+count+'</b></button><button data-action="comments" data-id="'+esc(id)+'" aria-label="Open margin notes" title="Comment"><span>▤</span><b>'+commentText+'</b></button><button data-action="share" data-id="'+esc(id)+'" aria-label="Share this reading moment" title="Share"><span>↗</span><b>'+(rail?"":"Share")+'</b></button><button class="'+(saved?"is-active":"")+'" data-action="bookmark" data-id="'+esc(id)+'" aria-label="'+(saved?"Remove from saved":"Save this reading moment")+'" title="Save"><span>'+(saved?"▣":"▱")+'</span><b>'+(rail?"":"Save")+'</b></button><button class="post-more" data-action="post-options" data-id="'+esc(id)+'" aria-label="More post options" title="More">···</button></footer>';
 }
+function readingHighlightMarkup(post){
+  const title=post.title || "A reading moment";
+  const hot=post.hot_take || "A passage can stay with you long after the page is closed.";
+  const body=post.body ? '<p class="reading-highlight-body">'+esc(post.body)+'</p>' : "";
+  const book=post.book_title ? '<button class="post-book" data-action="book-search" data-value="'+esc(post.book_title)+'"><span class="book-glyph">▤</span><span><small>FROM THE SHELF</small><b>'+esc(post.book_title)+'</b><em>'+esc(post.book_author || "Book details")+'</em></span><span class="book-open">↗</span></button>' : "";
+  const tags=(post.tags||[]).slice(0,3).map(t=>'<span class="tag">#'+esc(t)+'</span>').join("");
+  return '<div class="reading-highlight-content"><div class="modal-heading"><div><span class="eyebrow">A MOMENT TO KEEP</span><h2>'+esc(title)+'</h2></div><button class="close-button" data-action="close-modal" aria-label="Close reading highlight">×</button></div>'+body+book+'<div class="hot-take"><span>CHAPTER HOT TAKE</span><p>'+esc(hot)+'</p></div>'+(tags?'<div class="post-tags">'+tags+'</div>':"")+'</div>';
+}
 function postCard(post,compact){
   const id=getPostId(post), items=Array.isArray(post.media_items)?post.media_items:[];
   const count=post.post_likes && post.post_likes[0] && post.post_likes[0].count || post.like_count || 0;
@@ -183,10 +191,12 @@ function postCard(post,compact){
   const book=post.book_title ? '<button class="post-book" data-action="book-search" data-value="'+esc(post.book_title)+'"><span class="book-glyph">▤</span><span><small>FROM THE SHELF</small><b>'+esc(post.book_title)+'</b><em>'+esc(post.book_author || "Book details")+'</em></span><span class="book-open">↗</span></button>' : "";
   const tags=(post.tags||[]).slice(0,3).map(t=>'<span class="tag">#'+esc(t)+'</span>').join("");
   const hasMedia=items.length>0;
+  const hasVideo=items.some(item=>mediaType(item)==="video");
   const actions=postActionsMarkup(id,count,comments,liked,saved,hasMedia);
   const readingActions=post.book_title ? '<div class="post-reading-actions" aria-label="Reading actions"><button class="reading-shelf-button" data-action="add-post-book" data-id="'+esc(id)+'"><span aria-hidden="true">▤</span><b>Add to shelf</b></button><button class="reading-calendar-button" data-action="plan-reading" data-id="'+esc(id)+'"><span aria-hidden="true">◷</span><b>Add to calendar</b></button></div>' : "";
-  const hasVideo=items.some(item=>mediaType(item)==="video");
-  return '<article class="post-card '+(hasVideo?"post-video-card":"")+'" data-post-card="'+esc(id)+'"><header class="post-header"><span class="reader-avatar">'+esc(String(creator).slice(0,1).toUpperCase())+'</span><span class="creator-meta"><b>'+esc(creator)+'</b><small>'+esc(post.creator_handle || (isCurated ? "Chapter collection" : "@reader"))+' · '+timeAgo(post.created_at)+'</small></span>'+followButton+'<span class="post-category">'+esc(post.category || "Reading life")+'</span></header><button class="post-title-button" data-action="open-viewer" data-id="'+esc(id)+'"><h3>'+esc(post.title || "A reading moment")+'</h3></button>'+postMediaMarkup(post,compact,hasMedia?actions:"")+readingActions+'<div class="post-copy">'+(post.body?'<p>'+esc(post.body)+'</p>':"")+book+'<div class="hot-take"><span>CHAPTER HOT TAKE</span><p>'+esc(hot)+'</p></div><div class="post-tags">'+tags+'</div></div>'+(hasMedia?"":actions)+'</article>';
+  const highlightAction=hasVideo ? '<button type="button" class="video-highlight-trigger" data-action="reading-highlight" data-id="'+esc(id)+'" aria-haspopup="dialog"><span>READING HIGHLIGHT</span><b>'+esc(post.title || "A reading moment")+'</b><em>Open highlight ↗</em></button>' : "";
+  const copy=hasVideo ? "" : '<div class="post-copy">'+(post.body?'<p>'+esc(post.body)+'</p>':"")+book+'<div class="hot-take"><span>CHAPTER HOT TAKE</span><p>'+esc(hot)+'</p></div><div class="post-tags">'+tags+'</div></div>';
+  return '<article class="post-card '+(hasVideo?"post-video-card":"")+'" data-post-card="'+esc(id)+'"><header class="post-header"><span class="reader-avatar">'+esc(String(creator).slice(0,1).toUpperCase())+'</span><span class="creator-meta"><b>'+esc(creator)+'</b><small>'+esc(post.creator_handle || (isCurated ? "Chapter collection" : "@reader"))+' · '+timeAgo(post.created_at)+'</small></span>'+followButton+'<span class="post-category">'+esc(post.category || "Reading life")+'</span></header><button class="post-title-button" data-action="open-viewer" data-id="'+esc(id)+'"><h3>'+esc(post.title || "A reading moment")+'</h3></button>'+postMediaMarkup(post,compact,hasMedia?actions+highlightAction:highlightAction)+readingActions+copy+(hasMedia?"":actions)+'</article>';
 }
 function feedBlock(limit,compact){
   const list=visiblePosts().slice(0,limit || 30);
@@ -623,6 +633,11 @@ async function handleClick(e){
   if(action==="plan-reading"){
     const post=state.posts.find(item=>getPostId(item)===String(id));
     if(post)openModal(readingPlanMarkup(post),false);
+    return;
+  }
+  if(action==="reading-highlight"){
+    const post=state.posts.find(item=>getPostId(item)===String(id));
+    if(post)openModal(readingHighlightMarkup(post),true);
     return;
   }
   if(action==="feed-mode"){if(value==="Following" && !requireAuth("Following the feed"))return;state.feedMode=value;render();return}
