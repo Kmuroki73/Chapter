@@ -135,7 +135,7 @@ function feedBlock(limit,compact){
   return list.length?'<div class="post-grid '+(compact?"compact-grid":"")+'">'+list.map(p=>postCard(p,compact)).join("")+'</div>':'<div class="empty-state"><span>✧</span><h3>No stories in this corner yet.</h3><p>Try another category or share the first reading moment.</p><button class="primary-button" data-action="compose">Write a post</button></div>';
 }
 function homePage(){
-  return v9HomePage({posts:visiblePosts(),postCard,readerName:displayName(),readingMinutes:Number(localStorage.getItem("chapter-reading-minutes")||0)});
+  return v9HomePage({posts:visiblePosts(),postCard,readerName:displayName(),readingMinutes:Number(localStorage.getItem("chapter-reading-minutes")||0),feedMode:state.feedMode});
 }
 function trendingPage(){return v9TrendingPage({posts:visiblePosts(),postCard});}
 function soundPage(){return v9SoundPage({readerName:displayName()});}

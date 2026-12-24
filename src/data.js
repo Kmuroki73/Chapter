@@ -1,7 +1,7 @@
 export const CATEGORIES = [
   "All", "Fiction", "African voices", "Poetry", "Philosophy", "Personal growth",
   "Psychology", "Relationships", "Romance", "Mystery", "Fantasy & sci-fi",
-  "History", "Biography", "Business", "Spirituality", "Non-fiction", "Book talk", "Reading life", "Book reviews", "Adult fiction", "Erotica (18+)"
+  "History", "Biography", "STEM & science", "Business", "Spirituality", "Non-fiction", "Book talk", "Reading life", "Book reviews", "Adult fiction", "Erotica (18+)"
 ];
 export const MOODS = ["Hopeful","Reflective","Curious","Escapist","Romantic","Adventurous","Overwhelmed","Low energy","Challenged","Inspired"];
 export const WEATHER = ["Any","Sunny","Warm","Cloudy","Rainy","Cool","Windy","Snowy"];
