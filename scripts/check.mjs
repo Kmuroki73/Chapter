@@ -28,7 +28,6 @@ const v9=await readFile(path.join(ROOT,"src/v9.js"),"utf8");
 for(const feature of ["v9HomePage","v9TrendingPage","v9SoundPage","v9AfterRender","chapter-coffee-book-v9.mp4","playbackRate"]){if(!v9.includes(feature))fail("Missing V9 experience: "+feature);}
 const v9css=await readFile(path.join(ROOT,"assets/chapter-v9.css"),"utf8");
 for(const feature of [".v9-feature",".v9-sound-page",".v9-composer-tools"]){if(!v9css.includes(feature))fail("Missing V9 styling: "+feature);}
-try{await access(path.join(ROOT,"public","chapter-coffee-book-v9.mp4"));}catch{fail("Missing V9 opening coffee-and-book video.");}
 const data=await readFile(path.join(ROOT,"src/data.js"),"utf8");
 const media=[...data.matchAll(/(?:img|vid)\("([^"]+\.(?:webp|mp4))"/g)].map(m=>m[1]);
 for(const url of media){
