@@ -855,3 +855,5 @@ h1,h2,h3,.brand,.post-title-button h3,.hot-take p,.v9-community-invite h2,.v9-pa
  .chapter-v9 .featured-story-viewer .story-view-media{height:min(62svh,620px);min-height:280px}
 }
 @media(prefers-reduced-motion:reduce){.chapter-v9 .featured-story-bubble,.chapter-v9 .ritual-choice{scroll-behavior:auto}}
+
+.chapter-v9 .modal-scrim{z-index:140!important}
