@@ -195,7 +195,7 @@ function filterPosts(){
   return posts;
 }
 function observeVideos(){
-  const videos=$("video[data-feed-video]");
+  const videos=$$("video[data-feed-video]");
   videos.forEach(v=>{if(v.dataset.v9Fallback&&!v.dataset.v9FallbackBound){v.dataset.v9FallbackBound="1";v.addEventListener("error",()=>{if(v.src!==location.origin+v.dataset.v9Fallback){v.src=v.dataset.v9Fallback;v.load();}},{once:true});}});
   if(!("IntersectionObserver" in window)){videos.forEach(v=>{v.muted=true;});return;}
   const observer=new IntersectionObserver(entries=>{
