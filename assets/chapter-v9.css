@@ -680,3 +680,72 @@ h1,h2,h3,.brand,.post-title-button h3,.hot-take p,.v9-community-invite h2,.v9-pa
 @media(max-width:380px){
   .chapter-v9 .post-video-card .post-reading-actions{grid-template-columns:1fr}
 }
+
+
+/* Full-frame viewing with the original highlight hierarchy kept compact. */
+.chapter-v9 .post-video-card .post-media{height:min(90svh,1040px);min-height:480px;background:#101812}
+.chapter-v9 .post-video-card .post-video{object-fit:contain!important;object-position:center;background:#101812}
+.chapter-v9 .post-video-card .video-highlight-trigger{display:none!important}
+.chapter-v9 .post-video-card>.post-title-button{display:none!important}
+.chapter-v9 .post-video-card .post-reading-actions{
+  display:grid;grid-template-columns:repeat(2,minmax(0,260px));justify-content:center;gap:12px;
+  width:100%;max-width:none;margin:0;padding:13px clamp(14px,3vw,42px) 0;
+}
+.chapter-v9 .post-video-card .post-reading-actions button{
+  width:100%;min-height:50px;justify-content:center;padding:11px 16px;border-radius:14px;
+  font-size:13px;font-weight:700;line-height:1.2;
+}
+.chapter-v9 .post-video-card .post-reading-actions button span{font-size:17px}
+.chapter-v9 .post-video-card .post-reading-actions .reading-shelf-button{background:#2d6846;border-color:#2d6846;color:#fffdf7}
+.chapter-v9[data-theme="dark"] .post-video-card .post-reading-actions .reading-shelf-button{background:#f0c477;border-color:#f0c477;color:#1c2b20}
+.chapter-v9 .post-video-card .post-reading-actions .reading-calendar-button{background:var(--surface);border-color:var(--line);color:var(--text)}
+.chapter-v9 .post-video-card .post-copy.video-post-copy{
+  display:grid!important;grid-template-columns:minmax(0,1.05fr) minmax(190px,.9fr) minmax(0,1.25fr);
+  align-items:center;gap:clamp(10px,1.5vw,20px);width:100%;max-width:1180px;margin:0 auto;
+  padding:12px clamp(14px,3vw,38px) 16px;background:var(--surface);color:var(--text);
+}
+.chapter-v9 .post-video-card .video-copy-main h3{margin:0 0 4px;color:var(--text);font:600 clamp(17px,1.5vw,22px)/1.15 var(--serif)}
+.chapter-v9 .post-video-card .video-copy-main p{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+  margin:0;color:var(--muted);font-size:12px;line-height:1.42;
+}
+.chapter-v9 .post-video-card .post-book{
+  width:100%;min-width:0;min-height:56px;margin:0;padding:9px 11px;border-radius:12px;
+  background:var(--surface2);border-color:var(--line);color:var(--text);gap:9px;
+}
+.chapter-v9 .post-video-card .post-book b{
+  display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;font:600 13px/1.2 var(--serif);
+}
+.chapter-v9 .post-video-card .post-book small{font-size:8px;line-height:1.1}
+.chapter-v9 .post-video-card .post-book em{font-size:10px;line-height:1.2}
+.chapter-v9 .post-video-card .hot-take{margin:0;min-width:0;padding:9px 12px;border-radius:12px;background:var(--surface2)}
+.chapter-v9 .post-video-card .hot-take>span{font-size:8px;letter-spacing:.1em}
+.chapter-v9 .post-video-card .hot-take p{
+  display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  margin:3px 0 0;color:var(--text);font-size:12px;line-height:1.38;
+}
+.chapter-v9 .post-video-card .post-tags{display:none}
+.chapter-v9 .brand-mark{overflow:hidden;background:#12241a}
+.chapter-v9 .brand-mark .chapter-mark-svg{display:block;width:calc(100% - 2px);height:calc(100% - 2px)}
+.chapter-v9 .boot .brand-mark{width:62px;height:62px;border-radius:18px}
+@media(max-width:850px){
+  .chapter-v9 .post-video-card .post-media{height:min(88svh,900px);min-height:450px}
+  .chapter-v9 .post-video-card .post-copy.video-post-copy{grid-template-columns:minmax(0,1fr) minmax(185px,.9fr);gap:10px}
+  .chapter-v9 .post-video-card .hot-take{grid-column:1/-1}
+}
+@media(max-width:620px){
+  .chapter-v9 .post-video-card .post-media{height:min(84svh,780px);min-height:390px}
+  .chapter-v9 .post-video-card .post-reading-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px 9px 0}
+  .chapter-v9 .post-video-card .post-reading-actions button{min-height:47px;padding:9px 8px;gap:6px;font-size:11px}
+  .chapter-v9 .post-video-card .post-copy.video-post-copy{grid-template-columns:minmax(0,1fr) minmax(145px,.8fr);gap:8px;padding:10px 12px 14px}
+  .chapter-v9 .post-video-card .video-copy-main h3{font-size:17px}
+  .chapter-v9 .post-video-card .video-copy-main p{font-size:11px}
+  .chapter-v9 .post-video-card .post-book{min-height:50px;padding:7px 8px}
+  .chapter-v9 .post-video-card .post-book b{font-size:12px}
+  .chapter-v9 .post-video-card .hot-take{grid-column:1/-1}
+}
+@media(max-width:380px){
+  .chapter-v9 .post-video-card .post-reading-actions{grid-template-columns:1fr}
+  .chapter-v9 .post-video-card .post-copy.video-post-copy{grid-template-columns:1fr}
+  .chapter-v9 .post-video-card .hot-take{grid-column:auto}
+}

@@ -82,6 +82,7 @@ function closeModal(){
   state.modalMode="";
   state.pendingFiles=[];
 }
+function chapterMarkSvg(){return "<svg class=\"chapter-mark-svg\" viewBox=\"0 0 512 512\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M92 146 256 92 418 146 256 202Z\" fill=\"#d9b56f\"/><path d=\"M92 146v214l164 72V202Z\" fill=\"#2c6645\"/><path d=\"M256 202 418 146v214l-162 72Z\" fill=\"#f1e5c9\"/><path d=\"M104 160 256 210v205L104 352Z\" fill=\"#326f4c\"/><path d=\"M268 210 406 162v180l-138 58Z\" fill=\"#fff7e6\"/><path d=\"M92 360 256 432l162-72v24l-162 72-164-72Z\" fill=\"#172a1e\"/><path d=\"M256 202v230\" stroke=\"#d8b46f\" stroke-width=\"9\"/><path d=\"M137 254c13-17 38-23 57-12m-57 12c-16 15-16 42 0 57 16 15 42 12 57-5\" fill=\"none\" stroke=\"#f0cf8c\" stroke-width=\"15\" stroke-linecap=\"round\"/><path d=\"m291 242 91-31m-91 50 91-31m-91 50 91-31\" stroke=\"#bdac88\" stroke-width=\"7\" stroke-linecap=\"round\"/></svg>";}
 function navButton(page,label,iconText){
   return '<button class="nav-link '+(state.page===page?"active":"")+'" data-action="navigate" data-page="'+page+'"><span>'+iconText+'</span><b>'+label+'</b></button>';
 }
@@ -89,7 +90,7 @@ function shell(content){
   const nav=PAGE_LABELS.map(p=>navButton(p[0],p[1],p[2])).join("");
   const mobileItems=[["home","Home","⌂"],["clubs","Friends","♧"],["shelf","Shelf","▤"],["discover","Search","⌕"]];
   const shortNav=mobileItems.map(p=>'<button class="mobile-nav-item '+(state.page===p[0]?"active":"")+'" data-action="navigate" data-page="'+p[0]+'"><span>'+p[2]+'</span><small>'+p[1]+'</small></button>').join("");
-  return '<div class="app-shell"><aside class="sidebar"><button class="brand" data-action="navigate" data-page="home"><span class="brand-mark">C</span><span>chapter<span class="brand-dot">.</span></span></button><p class="nav-eyebrow">YOUR READING LIFE</p><nav>'+nav+'</nav><div class="sidebar-bottom"><div class="tiny-note"><span class="tiny-dot"></span> A little more room for stories.</div><button class="sidebar-create" data-action="compose">＋ Share a reading moment</button><div class="sidebar-foot"><button data-action="theme-cycle">◐ '+(state.theme==="system"?"System theme":state.theme==="dark"?"Dark mode":"Light mode")+'</button><button data-action="profile">'+(getUser()?"Your profile":"Sign in")+'</button></div></div></aside><section class="app-main"><header class="topbar"><button class="brand mobile-brand" data-action="navigate" data-page="home"><span class="brand-mark">C</span><span>chapter<span class="brand-dot">.</span></span></button><label class="global-search"><span>⌕</span><input id="global-search" value="'+esc(state.searchQuery)+'" placeholder="Search books or authors…"><kbd>↵</kbd></label><div class="top-actions"><button class="icon-button v9-top-action" title="Chapter Sound" data-action="navigate" data-page="sound">♫</button><button class="icon-button v9-top-action" title="Notifications" data-v9-action="notifications">♧</button><button class="icon-button" title="Toggle theme" data-action="theme-cycle">◐</button><button class="avatar-button" data-action="profile">'+esc(displayName().slice(0,1).toUpperCase())+'</button></div></header><main id="page-content" class="page-content">'+content+'</main></section><nav class="mobile-nav">'+shortNav+'<button class="mobile-create" data-action="compose" aria-label="Write a post">✎</button><button class="mobile-nav-item" data-action="profile"><span>◉</span><small>Me</small></button></nav><div id="modal-root"></div><div id="toast-root" class="toast" role="status" aria-live="polite"></div></div>';
+  return '<div class="app-shell"><aside class="sidebar"><button class="brand" data-action="navigate" data-page="home"><span class="brand-mark">'+chapterMarkSvg()+'</span><span>chapter<span class="brand-dot">.</span></span></button><p class="nav-eyebrow">YOUR READING LIFE</p><nav>'+nav+'</nav><div class="sidebar-bottom"><div class="tiny-note"><span class="tiny-dot"></span> A little more room for stories.</div><button class="sidebar-create" data-action="compose">＋ Share a reading moment</button><div class="sidebar-foot"><button data-action="theme-cycle">◐ '+(state.theme==="system"?"System theme":state.theme==="dark"?"Dark mode":"Light mode")+'</button><button data-action="profile">'+(getUser()?"Your profile":"Sign in")+'</button></div></div></aside><section class="app-main"><header class="topbar"><button class="brand mobile-brand" data-action="navigate" data-page="home"><span class="brand-mark">'+chapterMarkSvg()+'</span><span>chapter<span class="brand-dot">.</span></span></button><label class="global-search"><span>⌕</span><input id="global-search" value="'+esc(state.searchQuery)+'" placeholder="Search books or authors…"><kbd>↵</kbd></label><div class="top-actions"><button class="icon-button v9-top-action" title="Chapter Sound" data-action="navigate" data-page="sound">♫</button><button class="icon-button v9-top-action" title="Notifications" data-v9-action="notifications">♧</button><button class="icon-button" title="Toggle theme" data-action="theme-cycle">◐</button><button class="avatar-button" data-action="profile">'+esc(displayName().slice(0,1).toUpperCase())+'</button></div></header><main id="page-content" class="page-content">'+content+'</main></section><nav class="mobile-nav">'+shortNav+'<button class="mobile-create" data-action="compose" aria-label="Write a post">✎</button><button class="mobile-nav-item" data-action="profile"><span>◉</span><small>Me</small></button></nav><div id="modal-root"></div><div id="toast-root" class="toast" role="status" aria-live="polite"></div></div>';
 }
 function ritualMarkup(){
   return '<section class="ritual-panel"><div class="ritual-copy"><span class="eyebrow">THE READING MOMENT</span><h1>Find a story that <em>meets you here.</em></h1><p>Tell Chapter how the day feels. We’ll bring the right kind of reading closer.</p><button class="text-link" data-action="navigate" data-page="discover">Explore the whole library <span>↗</span></button></div><div class="ritual-filters"><label><span>01 · Mood</span><select data-pref="mood">'+MOODS.map(x=>'<option '+(state.mood===x?"selected":"")+'>'+esc(x)+'</option>').join("")+'</select></label><label><span>02 · Weather</span><select data-pref="weather">'+WEATHER.map(x=>'<option '+(state.weather===x?"selected":"")+'>'+esc(x)+'</option>').join("")+'</select></label><label><span>03 · Season</span><select data-pref="season">'+seasonChoices.map(x=>'<option '+(state.season===x?"selected":"")+'>'+esc(x)+'</option>').join("")+'</select></label><label><span>04 · Soundtrack</span><select data-pref="music">'+MUSIC.map(x=>'<option '+(state.music===x?"selected":"")+'>'+esc(x)+'</option>').join("")+'</select></label><button class="ritual-submit" data-action="apply-ritual">Find my reading mood <span>↗</span></button></div></section>';
@@ -154,11 +155,13 @@ function postMediaMarkup(post,compact,actions){
   const items=Array.isArray(post.media_items)?post.media_items:[];
   if(!items.length) return "";
   const id=getPostId(post), index=state.slideIndex[id] || 0;
+  const curated=post.curated || post.source_kind==="curated";
   const slides=items.map((item,i)=>{
     const fallback=mediaType(item)==="video"?videoFallbackPath(item.url):"";
-    const fallbackAttr=fallback?' data-v9-fallback="'+attr(fallback)+'"':"";
+    const fallbackAttr=fallback ? ' data-v9-fallback="'+attr(fallback)+'"' : "";
+    const trimTailAttr=curated&&mediaType(item)==="video" ? ' data-v9-tail-trim="2"' : "";
     const media=mediaType(item)==="video"
-      ? '<video class="post-video" data-feed-video="1" src="'+attr(item.url)+'"'+fallbackAttr+' poster="'+attr(item.poster || "")+'" muted playsinline controls preload="metadata"></video>'
+      ? '<video class="post-video" data-feed-video="1" src="'+attr(item.url)+'"'+fallbackAttr+trimTailAttr+' poster="'+attr(item.poster || "")+'" muted playsinline controls preload="metadata"></video>'
       : '<img class="post-image" loading="lazy" src="'+attr(item.url)+'" alt="'+attr(item.alt || post.title || "Reading post")+'">';
     return '<div class="carousel-slide" data-slide-index="'+i+'">'+media+'</div>';
   }).join("");
@@ -169,14 +172,6 @@ function postActionsMarkup(id,count,comments,liked,saved,rail){
   const mode=rail?"post-actions-rail":"post-actions-footer";
   const commentText=rail?comments:comments+" notes";
   return '<footer class="post-actions '+mode+'" aria-label="Post actions"><button class="'+(liked?"is-active":"")+'" data-action="like" data-id="'+esc(id)+'" aria-label="Like this reading moment" title="Like"><span>'+(liked?"♥":"♡")+'</span><b>'+count+'</b></button><button data-action="comments" data-id="'+esc(id)+'" aria-label="Open margin notes" title="Comment"><span>▤</span><b>'+commentText+'</b></button><button data-action="share" data-id="'+esc(id)+'" aria-label="Share this reading moment" title="Share"><span>↗</span><b>'+(rail?"":"Share")+'</b></button><button class="'+(saved?"is-active":"")+'" data-action="bookmark" data-id="'+esc(id)+'" aria-label="'+(saved?"Remove from saved":"Save this reading moment")+'" title="Save"><span>'+(saved?"▣":"▱")+'</span><b>'+(rail?"":"Save")+'</b></button><button class="post-more" data-action="post-options" data-id="'+esc(id)+'" aria-label="More post options" title="More">···</button></footer>';
-}
-function readingHighlightMarkup(post){
-  const title=post.title || "A reading moment";
-  const hot=post.hot_take || "A passage can stay with you long after the page is closed.";
-  const body=post.body ? '<p class="reading-highlight-body">'+esc(post.body)+'</p>' : "";
-  const book=post.book_title ? '<button class="post-book" data-action="book-search" data-value="'+esc(post.book_title)+'"><span class="book-glyph">▤</span><span><small>FROM THE SHELF</small><b>'+esc(post.book_title)+'</b><em>'+esc(post.book_author || "Book details")+'</em></span><span class="book-open">↗</span></button>' : "";
-  const tags=(post.tags||[]).slice(0,3).map(t=>'<span class="tag">#'+esc(t)+'</span>').join("");
-  return '<div class="reading-highlight-content"><div class="modal-heading"><div><span class="eyebrow">A MOMENT TO KEEP</span><h2>'+esc(title)+'</h2></div><button class="close-button" data-action="close-modal" aria-label="Close reading highlight">×</button></div>'+body+book+'<div class="hot-take"><span>CHAPTER HOT TAKE</span><p>'+esc(hot)+'</p></div>'+(tags?'<div class="post-tags">'+tags+'</div>':"")+'</div>';
 }
 function postCard(post,compact){
   const id=getPostId(post), items=Array.isArray(post.media_items)?post.media_items:[];
@@ -194,9 +189,10 @@ function postCard(post,compact){
   const hasVideo=items.some(item=>mediaType(item)==="video");
   const actions=postActionsMarkup(id,count,comments,liked,saved,hasMedia);
   const readingActions=post.book_title ? '<div class="post-reading-actions" aria-label="Reading actions"><button class="reading-shelf-button" data-action="add-post-book" data-id="'+esc(id)+'"><span aria-hidden="true">▤</span><b>Add to shelf</b></button><button class="reading-calendar-button" data-action="plan-reading" data-id="'+esc(id)+'"><span aria-hidden="true">◷</span><b>Add to calendar</b></button></div>' : "";
-  const highlightAction=hasVideo ? '<button type="button" class="video-highlight-trigger" data-action="reading-highlight" data-id="'+esc(id)+'" aria-haspopup="dialog"><span>READING HIGHLIGHT</span><b>'+esc(post.title || "A reading moment")+'</b><em>Open highlight ↗</em></button>' : "";
-  const copy=hasVideo ? "" : '<div class="post-copy">'+(post.body?'<p>'+esc(post.body)+'</p>':"")+book+'<div class="hot-take"><span>CHAPTER HOT TAKE</span><p>'+esc(hot)+'</p></div><div class="post-tags">'+tags+'</div></div>';
-  return '<article class="post-card '+(hasVideo?"post-video-card":"")+'" data-post-card="'+esc(id)+'"><header class="post-header"><span class="reader-avatar">'+esc(String(creator).slice(0,1).toUpperCase())+'</span><span class="creator-meta"><b>'+esc(creator)+'</b><small>'+esc(post.creator_handle || (isCurated ? "Chapter collection" : "@reader"))+' · '+timeAgo(post.created_at)+'</small></span>'+followButton+'<span class="post-category">'+esc(post.category || "Reading life")+'</span></header><button class="post-title-button" data-action="open-viewer" data-id="'+esc(id)+'"><h3>'+esc(post.title || "A reading moment")+'</h3></button>'+postMediaMarkup(post,compact,hasMedia?actions+highlightAction:highlightAction)+readingActions+copy+(hasMedia?"":actions)+'</article>';
+  const copy=hasVideo
+    ? '<div class="post-copy video-post-copy"><div class="video-copy-main"><h3>'+esc(post.title || "A reading moment")+'</h3>'+(post.body?'<p>'+esc(post.body)+'</p>':"")+'</div>'+book+'<div class="hot-take"><span>CHAPTER HOT TAKE</span><p>'+esc(hot)+'</p></div></div>'
+    : '<div class="post-copy">'+(post.body?'<p>'+esc(post.body)+'</p>':"")+book+'<div class="hot-take"><span>CHAPTER HOT TAKE</span><p>'+esc(hot)+'</p></div><div class="post-tags">'+tags+'</div></div>';
+  return '<article class="post-card '+(hasVideo?"post-video-card":"")+'" data-post-card="'+esc(id)+'"><header class="post-header"><span class="reader-avatar">'+esc(String(creator).slice(0,1).toUpperCase())+'</span><span class="creator-meta"><b>'+esc(creator)+'</b><small>'+esc(post.creator_handle || (isCurated ? "Chapter collection" : "@reader"))+' · '+timeAgo(post.created_at)+'</small></span>'+followButton+'<span class="post-category">'+esc(post.category || "Reading life")+'</span></header><button class="post-title-button" data-action="open-viewer" data-id="'+esc(id)+'"><h3>'+esc(post.title || "A reading moment")+'</h3></button>'+postMediaMarkup(post,compact,hasMedia?actions:"")+readingActions+copy+(hasMedia?"":actions)+'</article>';
 }
 function feedBlock(limit,compact){
   const list=visiblePosts().slice(0,limit || 30);
@@ -633,11 +629,6 @@ async function handleClick(e){
   if(action==="plan-reading"){
     const post=state.posts.find(item=>getPostId(item)===String(id));
     if(post)openModal(readingPlanMarkup(post),false);
-    return;
-  }
-  if(action==="reading-highlight"){
-    const post=state.posts.find(item=>getPostId(item)===String(id));
-    if(post)openModal(readingHighlightMarkup(post),true);
     return;
   }
   if(action==="feed-mode"){if(value==="Following" && !requireAuth("Following the feed"))return;state.feedMode=value;render();return}
