@@ -73,4 +73,4 @@ The app has not been independently security-audited, accessibility-certified or 
 - Photo capture, press-and-hold video capture, gallery uploads, and handwriting-photo transcription. OCR text stays editable before publication.
 - Reader notification and reading-session schema migration at supabase/migrations/202612240003_chapter_v9_reader_experience.sql.
 
-The V9 opening film is stored at public/chapter-coffee-book-v9.mp4. It is a 14.35-second H.264/AAC portrait clip, compressed for faster mobile delivery. Cloudflare Pages still uses npm run build and dist/.
+The intended opening film is supplied by the product owner but has not yet been committed as a complete playable binary. V9 currently falls back to the verified bundled portrait reading video at /3d682a0ea92b2f569e7dcaa7c02743ea.mp4. Cloudflare Pages still uses npm run build and dist/.
