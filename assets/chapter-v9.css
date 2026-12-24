@@ -603,3 +603,80 @@ h1,h2,h3,.brand,.post-title-button h3,.hot-take p,.v9-community-invite h2,.v9-pa
 .chapter-v9[data-theme="light"] .mobile-nav-item{color:#526458}
 .chapter-v9[data-theme="light"] .mobile-nav-item.active{color:#205638}
 .chapter-v9[data-theme="light"] .mobile-create{background:#2c6645;color:#fffaf1}
+
+
+/* Immersive video feed: keep the film dominant and put long copy behind a highlight. */
+.chapter-v9 .post-video-card{position:relative;width:100%;max-width:none;margin:0;overflow:hidden}
+.chapter-v9 .post-video-card>.post-header{
+  position:absolute;z-index:10;top:clamp(12px,2.2vw,24px);left:clamp(12px,2.4vw,30px);right:88px;
+  width:auto;max-width:680px;margin:0;padding:9px 14px;border:1px solid rgba(255,250,240,.36);
+  border-radius:999px;background:rgba(20,32,23,.68);color:#fffaf0;backdrop-filter:blur(14px);
+}
+.chapter-v9 .post-video-card .creator-meta b{color:#fffaf0}
+.chapter-v9 .post-video-card .creator-meta small{color:rgba(255,250,240,.78)}
+.chapter-v9 .post-video-card .post-category{margin-left:auto;background:rgba(255,250,240,.14);color:#fffaf0}
+.chapter-v9 .post-video-card .follow-reader{border-color:rgba(255,250,240,.42);color:#fffaf0}
+.chapter-v9 .post-video-card>.post-title-button{display:none!important}
+.chapter-v9 .post-video-card .post-media{
+  width:100%;height:min(88svh,980px);min-height:500px;margin:0;border:0;border-radius:0;
+  background:radial-gradient(ellipse at center,#1c2a20 0%,#111a14 72%);overflow:hidden;
+}
+.chapter-v9 .post-video-card .carousel-track,.chapter-v9 .post-video-card .carousel-slide{width:100%;height:100%}
+.chapter-v9 .post-video-card .post-video,.chapter-v9 .post-video-card .post-image{
+  display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center;background:transparent;
+}
+.chapter-v9 .post-video-card .post-actions-rail{bottom:clamp(22px,4vh,42px)}
+.chapter-v9 .video-highlight-trigger{
+  position:absolute;z-index:9;left:clamp(12px,2.4vw,30px);bottom:clamp(14px,2.4vw,26px);
+  display:grid;gap:4px;width:min(560px,calc(100% - 108px));min-height:78px;padding:12px 16px;
+  border:1px solid rgba(255,250,240,.34);border-radius:16px;background:linear-gradient(110deg,rgba(17,30,21,.88),rgba(17,30,21,.64));
+  color:#fffaf0;text-align:left;backdrop-filter:blur(16px);box-shadow:0 12px 32px rgba(0,0,0,.2);
+}
+.chapter-v9 .video-highlight-trigger span{color:#efd29a;font-size:9px;font-weight:800;letter-spacing:.14em}
+.chapter-v9 .video-highlight-trigger b{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;font:600 clamp(16px,1.5vw,21px)/1.18 var(--serif);color:#fffaf0}
+.chapter-v9 .video-highlight-trigger em{font:700 10px/1.2 var(--sans);font-style:normal;color:#d6e0d2}
+.chapter-v9 .post-video-card .post-reading-actions{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(100%,980px);
+  margin:0 auto;padding:16px clamp(14px,4vw,56px) 20px;
+}
+.chapter-v9 .post-video-card .post-reading-actions button{
+  display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;
+  padding:12px 18px;border:1px solid var(--line);border-radius:14px;background:var(--surface2);
+  color:var(--text);font-size:14px;font-weight:700;transition:transform .18s ease,filter .18s ease;
+}
+.chapter-v9 .post-video-card .post-reading-actions button:hover{transform:translateY(-2px);filter:brightness(1.04)}
+.chapter-v9 .post-video-card .post-reading-actions button span{font-size:18px}
+.chapter-v9 .post-video-card .post-reading-actions .reading-shelf-button{background:#2d6846;border-color:#2d6846;color:#fffdf7}
+.chapter-v9[data-theme="dark"] .post-video-card .post-reading-actions .reading-shelf-button{background:#f0c477;border-color:#f0c477;color:#1c2b20}
+.chapter-v9 .post-video-card .post-reading-actions .reading-calendar-button{background:var(--surface);border-color:var(--line);color:var(--text)}
+.chapter-v9 .post-video-card .post-copy{display:none!important}
+.chapter-v9 .reading-highlight-content .reading-highlight-body{margin:0 0 16px;color:var(--muted);font-size:15px;line-height:1.7}
+.chapter-v9 .reading-highlight-content .hot-take{margin:16px 0 0;padding:16px 18px;border-radius:14px}
+.chapter-v9 .reading-highlight-content .hot-take>span{font-size:10px;letter-spacing:.12em}
+.chapter-v9 .reading-highlight-content .hot-take p{font-size:16px;line-height:1.55}
+.chapter-v9 .reading-highlight-content .post-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.chapter-v9 .reading-highlight-content .tag{padding:5px 9px;border-radius:999px;background:var(--surface2);color:var(--muted);font-size:11px}
+.chapter-v9 h1,.chapter-v9 h2,.chapter-v9 h3,.chapter-v9 .post-book b,.chapter-v9 .post-title-button h3{
+  font-family:var(--serif)!important;font-style:normal!important;letter-spacing:-.02em;
+}
+.chapter-v9 em,.chapter-v9 i{font-style:normal!important}
+@media(max-width:850px){
+  .chapter-v9 .post-video-card .post-media{height:min(82svh,820px);min-height:430px}
+}
+@media(max-width:620px){
+  .chapter-v9 .post-video-card>.post-header{top:9px;left:9px;right:64px;max-width:none;gap:7px;padding:7px 9px}
+  .chapter-v9 .post-video-card .creator-meta small{display:none}
+  .chapter-v9 .post-video-card .post-category{font-size:9px;padding:5px 8px}
+  .chapter-v9 .post-video-card .post-media{height:min(76svh,740px);min-height:360px}
+  .chapter-v9 .video-highlight-trigger{left:9px;bottom:10px;width:calc(100% - 66px);min-height:68px;padding:9px 11px;border-radius:13px}
+  .chapter-v9 .video-highlight-trigger span{font-size:8px}
+  .chapter-v9 .video-highlight-trigger b{font-size:15px}
+  .chapter-v9 .video-highlight-trigger em{font-size:9px}
+  .chapter-v9 .post-video-card .post-actions-rail{right:8px;bottom:10px;width:43px}
+  .chapter-v9 .post-video-card .post-reading-actions{gap:8px;padding:11px 9px 14px}
+  .chapter-v9 .post-video-card .post-reading-actions button{min-height:47px;padding:9px 8px;gap:6px;font-size:11px}
+  .chapter-v9 .post-video-card .post-reading-actions button span{font-size:15px}
+}
+@media(max-width:380px){
+  .chapter-v9 .post-video-card .post-reading-actions{grid-template-columns:1fr}
+}
